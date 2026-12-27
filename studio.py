@@ -514,7 +514,15 @@ class ThemeStore:
 # 4. Settings Store
 # ---------------------------------------------------------------------------
 
-APP_ICON_IDS = ("oraimo-official", "osd-stencil", "osd-lime")
+APP_ICON_IDS = (
+    "oraimo-official",
+    "osd-pill",
+    "osd-earbud",
+    "osd-wave",
+    "osd-stencil",
+    "osd-ring",
+    "osd-lime",
+)
 
 DEFAULT_SETTINGS = {
     "theme_id": "oraimo-legacy",
