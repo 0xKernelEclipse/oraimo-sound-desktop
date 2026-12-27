@@ -33,12 +33,15 @@ hooks.json
 # Local data, caches, backups, and extracted app workspace
 .cache/
 exports/
+ota_audit_logs/
 RealApp/
 
 # Test and browser artifacts
 test-results/
 playwright-report/
 screenshots/
+!docs/screenshots/
+!docs/screenshots/*.png
 
 # OS and editor files
 .DS_Store

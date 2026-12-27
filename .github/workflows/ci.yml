@@ -36,6 +36,9 @@ jobs:
           python -m pip install -c constraints.txt ".[dev]"
           python -m playwright install --with-deps chromium
 
+      - name: Check version consistency
+        run: python -X utf8 scripts/check_version.py
+
       - name: Run regression tests
         run: python -X utf8 test_hardening.py
 
@@ -64,6 +67,7 @@ jobs:
               names = set(archive.namelist())
               uncompressed = sum(info.file_size for info in archive.infolist())
           required = {
+              "version.py",
               "server.py",
               "runtime_paths.py",
               "cli.py",

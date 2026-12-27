@@ -833,6 +833,403 @@ body.has-bottom-nav main {
   color: #a8b0b8;
 }
 
+.fw-audit-row {
+  margin-top: 6px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(245, 166, 35, 0.08);
+  border: 1px solid rgba(245, 166, 35, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fw-audit-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #f5b951;
+  letter-spacing: 0.02em;
+}
+
+.fw-audit-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fw-audit-btn,
+.fw-audit-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.fw-audit-btn {
+  background: #f5a623;
+  color: #101010;
+}
+
+.fw-audit-link {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #e6ecf0;
+  background: transparent;
+}
+
+.fw-audit-btn:hover { filter: brightness(1.06); }
+.fw-audit-link:hover { border-color: #82e600; color: #82e600; }
+
+.about-compat {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #8e98a0;
+}
+
+.about-tagline {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #9ba3ad;
+}
+
+/* ---------- selectable app icons (Themes panel) ---------- */
+
+.app-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.app-icon-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface, #1d2123);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.app-icon-card[data-active="1"] {
+  border-color: var(--accent, #82e600);
+  background: rgba(var(--accent-rgb, 130, 230, 0), 0.08);
+}
+
+.app-icon-preview {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 6px;
+}
+
+.app-icon-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.app-icon-card b {
+  font-size: 13px;
+  color: var(--text, #fff);
+}
+
+.app-icon-card small {
+  font-size: 11.5px;
+  color: #8b949e;
+  line-height: 1.35;
+}
+
+/* ---------- experimental firmware confirm (minimal) ---------- */
+
+.dialog-card.fw-exp-dialog {
+  width: 100%;
+  max-width: 480px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #141618;
+  border: 1px solid #2b2f35;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.52);
+  color: #e6e8eb;
+}
+
+.fw-exp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #23272c;
+}
+
+.fw-exp-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.fw-exp-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #f4f5f7;
+}
+
+.fw-exp-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #e3b341;
+  background: rgba(227, 179, 65, 0.1);
+  border: 1px solid rgba(227, 179, 65, 0.28);
+  line-height: 1.5;
+}
+
+.fw-exp-tag i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #e3b341;
+  display: inline-block;
+}
+
+.fw-exp-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: #8b949e;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.fw-exp-close:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f4f5f7;
+}
+
+.fw-exp-body {
+  padding: 16px 20px 18px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #c9d1d9;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.fw-exp-callout {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border-left: 2px solid #e3b341;
+  background: rgba(227, 179, 65, 0.06);
+  color: #e6e8eb;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.fw-exp-callout b {
+  font-weight: 600;
+  color: #fff;
+}
+
+.fw-exp-section {
+  padding: 12px 0;
+  border-top: 1px solid #22262b;
+}
+
+.fw-exp-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8b949e;
+  margin-bottom: 8px;
+  letter-spacing: 0.01em;
+}
+
+.fw-exp-checks,
+.fw-exp-pre {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  color: #c9d1d9;
+}
+
+.fw-exp-checks li,
+.fw-exp-pre li {
+  position: relative;
+  padding-left: 16px;
+}
+
+.fw-exp-checks li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: #7ee787;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.fw-exp-pre li::before {
+  content: "·";
+  position: absolute;
+  left: 3px;
+  top: -1px;
+  color: #8b949e;
+  font-weight: 700;
+}
+
+.fw-exp-body code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e6e8eb;
+}
+
+.fw-exp-ack {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 10px;
+  padding: 11px 0 2px;
+  border-top: 1px solid #22262b;
+  font-size: 12.5px;
+  color: #e6e8eb;
+  cursor: pointer;
+  user-select: none;
+}
+
+.fw-exp-ack input[type="checkbox"] {
+  margin-top: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  accent-color: #f4f5f7;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.fw-exp-hint {
+  margin: 8px 0 0;
+  padding-left: 24px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #7d8590;
+}
+
+.fw-exp-hint a {
+  color: #c9d1d9;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.fw-exp-hint a:hover {
+  color: #fff;
+}
+
+.fw-exp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 20px;
+  background: #0f1113;
+  border-top: 1px solid #23272c;
+}
+
+.fw-exp-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fw-btn {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+}
+
+.fw-btn-ghost {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #9ba3ad;
+  padding: 0 10px;
+}
+
+.fw-btn-ghost:hover {
+  color: #f4f5f7;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.fw-btn-secondary {
+  background: transparent;
+  border: 1px solid #30363d;
+  color: #c9d1d9;
+}
+
+.fw-btn-secondary:hover:not(:disabled) {
+  border-color: #484f58;
+  background: rgba(255, 255, 255, 0.04);
+  color: #f4f5f7;
+}
+
+.fw-btn-primary {
+  background: #f4f5f7;
+  border: 1px solid #f4f5f7;
+  color: #0d0f11;
+  font-weight: 600;
+}
+
+.fw-btn-primary:hover:not(:disabled) {
+  background: #ffffff;
+}
+
+.fw-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.fw-btn:focus-visible,
+.fw-exp-close:focus-visible {
+  outline: 2px solid #8b949e;
+  outline-offset: 2px;
+}
+
 .fw-upgrade-btn {
   width: 100%;
   height: 44px;

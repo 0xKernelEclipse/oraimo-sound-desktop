@@ -60,7 +60,7 @@ try:
         # --- Root Device tab + Search and Pair + Me tab ---------------
         assert page.is_visible("#screen-devices")
         assert page.is_visible("#bottomNav")
-        assert "oraimo sound" in page.text_content("#topTitle")
+        assert "Oraimo Sound Desktop" in page.text_content("#topTitle")
         assert page.is_visible("#devicesTabList .dev-card")
         print("PASS Device tab")
 

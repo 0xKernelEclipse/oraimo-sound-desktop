@@ -1,7 +1,7 @@
 # Audit notes and known limitations
 
 This document records the open engineering, security, and licensing items
-reviewed for the 1.0.0 release, what was changed, and what is intentionally
+reviewed for the 1.1.x release line, what was changed, and what is intentionally
 left as documented behavior. It is not a third-party security assessment.
 
 ## Capability flags in the product catalog

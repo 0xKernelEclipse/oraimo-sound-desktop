@@ -87,7 +87,22 @@ class PacketLog:
     def __init__(self, maxlen: int = 300) -> None:
         self._lock = threading.Lock()
         self._items: collections.deque[dict[str, Any]] = collections.deque(maxlen=maxlen)
+        self._listeners: list[Callable[[dict[str, Any], bytes], None]] = []
         self._seq = 0
+
+    def add_listener(self, cb: Callable[[dict[str, Any], bytes], None]) -> None:
+        """Register a listener invoked with ``(entry, raw_data)`` on every frame."""
+        with self._lock:
+            if cb not in self._listeners:
+                self._listeners.append(cb)
+
+    def remove_listener(self, cb: Callable[[dict[str, Any], bytes], None]) -> None:
+        """Unregister a previously added frame listener."""
+        with self._lock:
+            try:
+                self._listeners.remove(cb)
+            except ValueError:
+                pass
 
     def record(
         self,
@@ -103,7 +118,7 @@ class PacketLog:
         name = names.get(opcode, f"OP_0x{opcode:02X}")
         with self._lock:
             self._seq += 1
-            self._items.append({
+            entry = {
                 "id": self._seq,
                 "ts": time.strftime("%H:%M:%S"),
                 "chip": chip.upper(),
@@ -114,7 +129,15 @@ class PacketLog:
                 "len": len(data),
                 "hex": data[:128].hex(" ").upper() + (" …" if len(data) > 128 else ""),
                 "note": note,
-            })
+            }
+            self._items.append(entry)
+            listeners = list(self._listeners)
+        # Notify outside the lock so slow audit writers never block I/O threads.
+        for cb in listeners:
+            try:
+                cb(entry, data)
+            except Exception:  # noqa: BLE001 - listeners must never disrupt transport
+                pass
 
     def list(self, since_id: int = 0, limit: int = 120) -> list[dict[str, Any]]:
         if limit <= 0:
@@ -491,8 +514,11 @@ class ThemeStore:
 # 4. Settings Store
 # ---------------------------------------------------------------------------
 
+APP_ICON_IDS = ("oraimo-official", "osd-stencil", "osd-lime")
+
 DEFAULT_SETTINGS = {
     "theme_id": "oraimo-legacy",
+    "app_icon": "oraimo-official",
     "hooks_enabled": True,
     "dev_mode": True,
     "poll_interval_ms": 2500,
@@ -521,6 +547,9 @@ class SettingsStore:
         tid = raw.get("theme_id")
         if isinstance(tid, str) and tid.strip() and len(tid) <= 64:
             out["theme_id"] = tid.strip()
+        aid = raw.get("app_icon")
+        if isinstance(aid, str) and aid.strip() in APP_ICON_IDS:
+            out["app_icon"] = aid.strip()
         val = raw.get("poll_interval_ms")
         if (
             isinstance(val, (int, float))
@@ -560,6 +589,11 @@ class SettingsStore:
                 if not isinstance(tid, str) or not tid.strip() or len(tid) > 64:
                     raise ValueError("theme_id must be a non-empty string")
                 new["theme_id"] = tid.strip()
+            if "app_icon" in patch:
+                aid = patch["app_icon"]
+                if not isinstance(aid, str) or aid.strip() not in APP_ICON_IDS:
+                    raise ValueError(f"app_icon must be one of {APP_ICON_IDS}")
+                new["app_icon"] = aid.strip()
             if "poll_interval_ms" in patch:
                 val = patch["poll_interval_ms"]
                 if isinstance(val, bool) or not isinstance(val, (int, float)):

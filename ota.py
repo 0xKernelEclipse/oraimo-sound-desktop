@@ -22,32 +22,43 @@ Implements:
 
 from __future__ import annotations
 
+import datetime
 import hashlib
 import json
 import os
+import platform
 import re
 import sys
 import threading
 import time
+import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
+import zlib
 from pathlib import Path
 from typing import Any, Callable
 
 import runtime_paths
+import version
 
 
 ROOT_DIR = runtime_paths.PACKAGE_DIR
 CACHE_DIR = runtime_paths.CACHE_DIR
 PAG_CACHE_DIR = CACHE_DIR / "pag"
 OTA_CACHE_DIR = CACHE_DIR / "ota"
+OTA_AUDIT_DIR = runtime_paths.DATA_DIR / "ota_audit_logs"
+
+APP_VERSION = version.__version__
+APK_COMPAT_VERSION = version.APK_COMPAT_VERSION
+GITHUB_ISSUES_NEW_URL = "https://github.com/0xKernelEclipse/oraimo-sound-desktop/issues/new"
 
 API_BASE = "https://audio.oraimo.com"
 ALLOWED_OTA_HOSTS = frozenset({"audio.oraimo.com"})
 PAG_MANIFEST_URL = f"{API_BASE}/images/pag_flies_status.json"
 PAG_FILES_URL = f"{API_BASE}/images/pag_files"
-USER_AGENT = "oraimo-sound-desktop/1.3.3"
+USER_AGENT = f"oraimo-sound-desktop/{APP_VERSION} (compat/{APK_COMPAT_VERSION})"
 
 MIN_FIRMWARE_BYTES = 512
 MAX_FIRMWARE_BYTES = 32 * 1024 * 1024  # 32 MB sanity cap
@@ -324,32 +335,60 @@ class _FirmwareRedirectHandler(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, target)
 
 
-def _download_verified_firmware(url: str, chip: str, timeout: float = 30.0) -> tuple[bytes, str]:
+def _download_verified_firmware(
+    url: str,
+    chip: str,
+    timeout: float = 30.0,
+    audit_cb: Callable[[str, dict[str, Any]], None] | None = None,
+) -> tuple[bytes, str]:
     """Download firmware with HTTPS host allowlist, extension check, Content-Length check, and SHA-256."""
     ok, err = _validate_firmware_download_url(url, chip)
     if not ok:
         raise RuntimeError(err)
 
+    t0 = time.monotonic()
+    if audit_cb:
+        audit_cb("download_start", {"url": url, "chip": chip, "timeout_s": timeout})
+
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     opener = urllib.request.build_opener(_FirmwareRedirectHandler(chip))
-    with opener.open(req, timeout=timeout) as resp:
-        # Re-check the final URL after any redirects as defense in depth.
-        final_url = resp.geturl()
-        ok, err = _validate_firmware_download_url(final_url, chip)
-        if not ok:
-            raise RuntimeError(f"Redirect blocked: {err}")
+    try:
+        with opener.open(req, timeout=timeout) as resp:
+            # Re-check the final URL after any redirects as defense in depth.
+            final_url = resp.geturl()
+            ok, err = _validate_firmware_download_url(final_url, chip)
+            if not ok:
+                raise RuntimeError(f"Redirect blocked: {err}")
 
-        cl_hdr = resp.headers.get("Content-Length")
-        expected_len: int | None = None
-        if cl_hdr is not None:
-            cl_text = str(cl_hdr).strip()
-            if not cl_text or not cl_text.isascii() or not cl_text.isdigit():
-                raise RuntimeError(f"Invalid firmware Content-Length header: {cl_hdr!r}")
-            expected_len = int(cl_text)
-            if expected_len > MAX_FIRMWARE_BYTES:
-                raise RuntimeError(f"Firmware image exceeds safety cap ({MAX_FIRMWARE_BYTES // (1024 * 1024)} MB)")
+            cl_hdr = resp.headers.get("Content-Length")
+            expected_len: int | None = None
+            if cl_hdr is not None:
+                cl_text = str(cl_hdr).strip()
+                if not cl_text or not cl_text.isascii() or not cl_text.isdigit():
+                    raise RuntimeError(f"Invalid firmware Content-Length header: {cl_hdr!r}")
+                expected_len = int(cl_text)
+                if expected_len > MAX_FIRMWARE_BYTES:
+                    raise RuntimeError(f"Firmware image exceeds safety cap ({MAX_FIRMWARE_BYTES // (1024 * 1024)} MB)")
 
-        data = resp.read(MAX_FIRMWARE_BYTES + 1)
+            if audit_cb:
+                audit_cb("download_response", {
+                    "http_status": getattr(resp, "status", None) or (resp.getcode() if hasattr(resp, "getcode") else None),
+                    "final_url": final_url,
+                    "content_length": expected_len,
+                    "content_type": resp.headers.get("Content-Type"),
+                    "etag": resp.headers.get("ETag"),
+                    "last_modified": resp.headers.get("Last-Modified"),
+                })
+
+            data = resp.read(MAX_FIRMWARE_BYTES + 1)
+    except Exception as exc:
+        if audit_cb:
+            audit_cb("download_error", {
+                "error_type": type(exc).__name__,
+                "error": str(exc),
+                "elapsed_ms": round((time.monotonic() - t0) * 1000, 1),
+            })
+        raise
 
     if len(data) > MAX_FIRMWARE_BYTES:
         raise RuntimeError(f"Firmware image exceeds safety cap ({MAX_FIRMWARE_BYTES // (1024 * 1024)} MB)")
@@ -361,6 +400,13 @@ def _download_verified_firmware(url: str, chip: str, timeout: float = 30.0) -> t
         )
 
     sha256 = hashlib.sha256(data).hexdigest()
+    if audit_cb:
+        audit_cb("download_complete", {
+            "bytes": len(data),
+            "sha256": sha256,
+            "crc32": f"{zlib.crc32(data) & 0xFFFFFFFF:08X}",
+            "elapsed_ms": round((time.monotonic() - t0) * 1000, 1),
+        })
     return data, sha256
 
 
@@ -520,6 +566,267 @@ def get_pag_file(filename: str) -> bytes | None:
     return None
 
 
+_SAFE_AUDIT_ID_RE = re.compile(r"^ota_audit_[A-Za-z0-9_.-]{1,120}\.json$")
+_MAC_ADDR_RE = re.compile(r"\b([0-9A-Fa-f]{2}:[0-9A-Fa-f]{2}:[0-9A-Fa-f]{2}):[0-9A-Fa-f]{2}:[0-9A-Fa-f]{2}:[0-9A-Fa-f]{2}\b")
+_BULK_OTA_OPCODES = frozenset({"0xE5", "0xA2"})
+MAX_AUDIT_EVENTS = 10000
+MAX_AUDIT_FILES = 30
+
+
+def _redact_text(text: str) -> str:
+    """Redact personal host paths and lower half of MAC addresses before saving audit logs."""
+    out = _MAC_ADDR_RE.sub(r"\1:XX:XX:XX", text)
+    try:
+        home = str(Path.home())
+        if home and len(home) > 2:
+            out = out.replace(home, "<USER_HOME>")
+            out = out.replace(home.replace("\\", "/"), "<USER_HOME>")
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def _redact_value(val: Any) -> Any:
+    """Recursively sanitize dicts/lists/strings for shareable GitHub issue audit logs."""
+    if isinstance(val, bytes):
+        return {
+            "__bytes_len__": len(val),
+            "hex": val[:256].hex(" ").upper() + (" …" if len(val) > 256 else ""),
+            "crc32": f"{zlib.crc32(val) & 0xFFFFFFFF:08X}",
+        }
+    if isinstance(val, str):
+        return _redact_text(val)
+    if isinstance(val, dict):
+        return {str(k): _redact_value(v) for k, v in val.items()}
+    if isinstance(val, (list, tuple)):
+        return [_redact_value(v) for v in val]
+    return val
+
+
+def _safe_audit_path(log_id: str) -> Path | None:
+    """Return resolved path inside `OTA_AUDIT_DIR` for a valid audit log id, else None."""
+    name = str(log_id or "").strip()
+    if not _SAFE_AUDIT_ID_RE.match(name) or "/" in name or "\\" in name or ".." in name:
+        return None
+    try:
+        base = OTA_AUDIT_DIR.resolve()
+        candidate = (base / name).resolve()
+        if candidate.parent != base:
+            return None
+        return candidate
+    except OSError:
+        return None
+
+
+class OtaAuditLogger:
+    """Structured high-verbosity audit log for firmware update diagnostics.
+
+    Captures environment metadata, sanitized TargetInfo, preflight checks, cloud
+    metadata, download integrity, progress events, errors/tracebacks, and (when
+    ``verbose=True``) every live RCSP / AB Mate protocol frame during the update
+    so users can attach the exported JSON directly to a GitHub issue.
+    """
+
+    def __init__(
+        self,
+        *,
+        ota_tn: str,
+        chip: str,
+        device_type: int | None,
+        form_factor: str,
+        current_version: str,
+        verbose: bool,
+        audit_dir: Path | None = None,
+    ) -> None:
+        self._lock = threading.Lock()
+        self._dir = Path(audit_dir) if audit_dir is not None else OTA_AUDIT_DIR
+        self._t0 = time.monotonic()
+        self.verbose = bool(verbose)
+        self.closed = False
+        self._attached = False
+        self._truncated_frames = 0
+        self._events_since_flush = 0
+        now = datetime.datetime.now(datetime.timezone.utc)
+        stamp = now.strftime("%Y%m%d_%H%M%S")
+        safe_tn = re.sub(r"[^A-Za-z0-9_-]", "_", str(ota_tn or "dev"))[:24] or "dev"
+        short_id = uuid.uuid4().hex[:8]
+        self.log_id = f"ota_audit_{stamp}_{safe_tn}_{short_id}.json"
+        self.path = self._dir / self.log_id
+        self.doc: dict[str, Any] = {
+            "schema_version": 1,
+            "log_id": self.log_id,
+            "mode": "high_verbosity" if self.verbose else "standard",
+            "experimental_notice": (
+                "Live desktop firmware flashing is EXPERIMENTAL and has not been "
+                "verified on real hardware with a published cloud update."
+            ),
+            "created_utc": now.isoformat(timespec="milliseconds"),
+            "finished_utc": None,
+            "duration_ms": None,
+            "app": {
+                "name": "Oraimo Sound Desktop (OSD)",
+                "version": APP_VERSION,
+                "apk_compat_version": APK_COMPAT_VERSION,
+                "issues_url": GITHUB_ISSUES_NEW_URL,
+            },
+            "environment": {
+                "os": platform.system(),
+                "os_release": platform.release(),
+                "os_version": platform.version(),
+                "machine": platform.machine(),
+                "python": platform.python_version(),
+            },
+            "device": {
+                "ota_tn": str(ota_tn or ""),
+                "chip": str(chip or ""),
+                "device_type": device_type,
+                "form_factor": str(form_factor or ""),
+                "current_version": str(current_version or ""),
+            },
+            "preflight": {},
+            "cloud": {},
+            "download": {},
+            "outcome": None,
+            "event_count": 0,
+            "truncated_frame_events": 0,
+            "events": [],
+        }
+        self._flush_locked()
+
+    def _rel_ms(self) -> float:
+        return round((time.monotonic() - self._t0) * 1000.0, 2)
+
+    def _utc_now(self) -> str:
+        return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="milliseconds")
+
+    def event_count(self) -> int:
+        with self._lock:
+            return int(self.doc["event_count"])
+
+    def record(self, kind: str, data: dict[str, Any] | None = None, *, flush: bool = False) -> None:
+        with self._lock:
+            if self.closed:
+                return
+            ev = {
+                "seq": self.doc["event_count"] + 1,
+                "utc": self._utc_now(),
+                "t_ms": self._rel_ms(),
+                "kind": str(kind),
+                "data": _redact_value(data or {}),
+            }
+            if len(self.doc["events"]) < MAX_AUDIT_EVENTS:
+                self.doc["events"].append(ev)
+            else:
+                # Preserve non-frame lifecycle/error events even after the cap.
+                if kind != "frame":
+                    self.doc["events"].append(ev)
+                else:
+                    self._truncated_frames += 1
+                    self.doc["truncated_frame_events"] = self._truncated_frames
+            self.doc["event_count"] += 1
+            self._events_since_flush += 1
+            if flush or self._events_since_flush >= 25:
+                self._flush_locked()
+
+    def set_section(self, name: str, payload: dict[str, Any]) -> None:
+        with self._lock:
+            if self.closed:
+                return
+            self.doc[name] = _redact_value(payload)
+            self._flush_locked()
+
+    def on_packet(self, entry: dict[str, Any], raw_data: bytes) -> None:
+        """Listener wired to `studio.PACKET_LOG` during high-verbosity OTA runs."""
+        if not self.verbose:
+            return
+        opcode = str(entry.get("opcode", ""))
+        length = len(raw_data)
+        if opcode in _BULK_OTA_OPCODES and length > 80:
+            hex_repr = (
+                raw_data[:48].hex(" ").upper()
+                + f" … ({length - 64} bytes omitted) … "
+                + raw_data[-16:].hex(" ").upper()
+            )
+        else:
+            max_bytes = 512 if self.verbose else 64
+            hex_repr = raw_data[:max_bytes].hex(" ").upper() + (" …" if length > max_bytes else "")
+        frame = {
+            "pkt_id": entry.get("id"),
+            "chip": entry.get("chip"),
+            "dir": entry.get("dir"),
+            "opcode": opcode,
+            "name": entry.get("name"),
+            "flags": entry.get("flags"),
+            "len": length,
+            "crc32": f"{zlib.crc32(raw_data) & 0xFFFFFFFF:08X}",
+            "sha256_prefix": hashlib.sha256(raw_data).hexdigest()[:16],
+            "hex": hex_repr,
+            "note": entry.get("note", ""),
+        }
+        self.record("frame", frame, flush=False)
+
+    def attach_packet_log(self) -> None:
+        if not self.verbose or self._attached:
+            return
+        try:
+            import studio
+
+            studio.PACKET_LOG.add_listener(self.on_packet)
+            self._attached = True
+            self.record("packet_log_attached", {"verbose": True}, flush=True)
+        except Exception as exc:  # noqa: BLE001
+            self.record("packet_log_attach_error", {"error": str(exc)}, flush=True)
+
+    def detach_packet_log(self) -> None:
+        if not self._attached:
+            return
+        self._attached = False
+        try:
+            import studio
+
+            studio.PACKET_LOG.remove_listener(self.on_packet)
+        except Exception:  # noqa: BLE001
+            pass
+
+    def finish(self, outcome: dict[str, Any]) -> None:
+        self.detach_packet_log()
+        with self._lock:
+            if self.closed:
+                return
+            self.doc["finished_utc"] = self._utc_now()
+            self.doc["duration_ms"] = self._rel_ms()
+            self.doc["outcome"] = _redact_value(outcome)
+            self._flush_locked()
+            self.closed = True
+        self._prune_old_logs()
+
+    def _flush_locked(self) -> None:
+        try:
+            self._dir.mkdir(parents=True, exist_ok=True)
+            tmp = self.path.with_suffix(".json.tmp")
+            payload = json.dumps(self.doc, indent=2, ensure_ascii=False).encode("utf-8")
+            tmp.write_bytes(payload)
+            os.replace(tmp, self.path)
+            self._events_since_flush = 0
+        except OSError as exc:
+            sys.stderr.write(f"  OTA audit log write warning: {type(exc).__name__}: {exc}\n")
+
+    def _prune_old_logs(self) -> None:
+        try:
+            files = sorted(
+                (p for p in self._dir.glob("ota_audit_*.json") if p.is_file()),
+                key=lambda p: p.stat().st_mtime,
+                reverse=True,
+            )
+            for stale in files[MAX_AUDIT_FILES:]:
+                try:
+                    stale.unlink()
+                except OSError:
+                    pass
+        except OSError:
+            pass
+
+
 class OtaJobManager:
     """Coordinates firmware preflight checks, verified download, and background flashing."""
 
@@ -528,6 +835,7 @@ class OtaJobManager:
         self._thread: threading.Thread | None = None
         self._cancel = threading.Event()
         self._starting = False
+        self._audit: OtaAuditLogger | None = None
         self._status: dict[str, Any] = {
             "active": False,
             "phase": "idle",
@@ -537,11 +845,65 @@ class OtaJobManager:
             "cancel_allowed": False,
             "sha256": "",
             "error": None,
+            "audit_enabled": False,
+            "audit_log_id": "",
+            "audit_event_count": 0,
+            "audit_download_url": "",
         }
 
     def status(self) -> dict[str, Any]:
         with self._lock:
-            return dict(self._status)
+            snap = dict(self._status)
+            audit = self._audit
+        if audit is not None:
+            snap["audit_event_count"] = audit.event_count()
+        return snap
+
+    def list_audit_logs(self, limit: int = 20) -> list[dict[str, Any]]:
+        if limit <= 0 or not OTA_AUDIT_DIR.exists():
+            return []
+        try:
+            files = sorted(
+                (p for p in OTA_AUDIT_DIR.glob("ota_audit_*.json") if _SAFE_AUDIT_ID_RE.match(p.name)),
+                key=lambda p: p.stat().st_mtime,
+                reverse=True,
+            )[:limit]
+        except OSError:
+            return []
+        out: list[dict[str, Any]] = []
+        for path in files:
+            try:
+                st = path.stat()
+                out.append({
+                    "id": path.name,
+                    "size": st.st_size,
+                    "mtime": int(st.st_mtime),
+                    "download_url": f"/api/firmware/audit-log?id={urllib.parse.quote(path.name)}",
+                })
+            except OSError:
+                continue
+        return out
+
+    def get_audit_log_bytes(self, log_id: str | None = None) -> tuple[str, bytes] | None:
+        if log_id:
+            target = _safe_audit_path(log_id)
+            if target is None or not target.is_file():
+                return None
+        else:
+            with self._lock:
+                cur_id = self._status.get("audit_log_id") or ""
+            target = _safe_audit_path(cur_id) if cur_id else None
+            if target is None or not target.is_file():
+                logs = self.list_audit_logs(limit=1)
+                if not logs:
+                    return None
+                target = _safe_audit_path(logs[0]["id"])
+                if target is None or not target.is_file():
+                    return None
+        try:
+            return target.name, target.read_bytes()
+        except OSError:
+            return None
 
     def busy(self) -> bool:
         """True while a start is in preflight or an OTA job is active."""
@@ -565,6 +927,7 @@ class OtaJobManager:
         device_type: int | None = None,
         target_info: dict[str, Any] | None = None,
         confirmed: bool = False,
+        debug_audit: bool = False,
     ) -> dict[str, Any]:
         if confirmed is not True:
             return {
@@ -573,6 +936,7 @@ class OtaJobManager:
             }
 
         chip = str(chip or "").strip().upper()
+        debug_audit = bool(debug_audit)
 
         with self._lock:
             if self._status["active"] or self._starting:
@@ -581,6 +945,55 @@ class OtaJobManager:
 
         started = False
         paused = False
+        audit: OtaAuditLogger | None = None
+        if debug_audit:
+            audit = OtaAuditLogger(
+                ota_tn=ota_tn,
+                chip=chip,
+                device_type=device_type,
+                form_factor=form_factor,
+                current_version=current_version,
+                verbose=True,
+            )
+            audit.record("job_requested", {
+                "confirmed": True,
+                "debug_audit": True,
+                "battery": battery,
+                "target_info": target_info,
+            }, flush=True)
+            audit_url = f"/api/firmware/audit-log?id={urllib.parse.quote(audit.log_id)}"
+            with self._lock:
+                self._audit = audit
+                self._status.update(
+                    audit_enabled=True,
+                    audit_log_id=audit.log_id,
+                    audit_event_count=audit.event_count(),
+                    audit_download_url=audit_url,
+                )
+        else:
+            audit_url = ""
+            with self._lock:
+                self._audit = None
+                self._status.update(
+                    audit_enabled=False,
+                    audit_log_id="",
+                    audit_event_count=0,
+                    audit_download_url="",
+                )
+
+        def _audit_fail(msg: str, stage: str) -> dict[str, Any]:
+            if audit is not None:
+                audit.record("preflight_failed", {"stage": stage, "error": msg}, flush=True)
+                audit.finish({"phase": "preflight_error", "stage": stage, "error": msg})
+                return {
+                    "ok": False,
+                    "error": msg,
+                    "audit_enabled": True,
+                    "audit_log_id": audit.log_id,
+                    "audit_event_count": audit.event_count(),
+                    "audit_download_url": audit_url,
+                }
+            return {"ok": False, "error": msg}
 
         def _resume_pause() -> None:
             nonlocal paused
@@ -594,10 +1007,18 @@ class OtaJobManager:
         try:
             # 1. Check live cloud link & version validity
             info = check_firmware(ota_tn, current_version=current_version)
+            if audit is not None:
+                audit.set_section("cloud", info)
+                audit.record("cloud_checked", {
+                    "ok": info.get("ok"),
+                    "has_update": info.get("has_update"),
+                    "latest_version": info.get("latest_version"),
+                    "error": info.get("error"),
+                })
             if not info.get("ok"):
-                return {"ok": False, "error": info.get("error") or "Cloud check failed"}
+                return _audit_fail(info.get("error") or "Cloud check failed", "cloud_check")
             if not info.get("has_update") or not info.get("file_link"):
-                return {"ok": False, "error": "No available update for this device"}
+                return _audit_fail("No available update for this device", "cloud_check")
 
             file_link = info["file_link"]
             target_ver = info["latest_version"]
@@ -605,15 +1026,15 @@ class OtaJobManager:
             # 2. Strict URL host & chip extension verification
             ok, err = validate_ota_url(file_link)
             if not ok:
-                return {"ok": False, "error": err}
+                return _audit_fail(err, "url_validation")
             ok, err = validate_firmware_extension(file_link, chip)
             if not ok:
-                return {"ok": False, "error": err}
+                return _audit_fail(err, "extension_validation")
 
             # 3. Strict battery & TWS preflight check (> 20%, matching APK)
             ok, err = validate_battery_preflight(battery, device_type=device_type, form_factor=form_factor)
             if not ok:
-                return {"ok": False, "error": err}
+                return _audit_fail(err, "battery_preflight")
 
             # 4. Chip/device safety check (hard-blocks single-backup JieLi devices!)
             safety = evaluate_ota_safety(
@@ -621,8 +1042,19 @@ class OtaJobManager:
                 target_info=target_info,
                 battery=battery,
             )
+            if audit is not None:
+                audit.set_section("preflight", {
+                    "battery": battery,
+                    "safety": safety,
+                    "url_validated": True,
+                    "extension_validated": True,
+                })
+                audit.record("preflight_safety", safety, flush=True)
             if not safety["ota_safe"]:
-                return {"ok": False, "error": safety["block_reason"] or "Firmware flashing blocked for device safety"}
+                return _audit_fail(
+                    safety["block_reason"] or "Firmware flashing blocked for device safety",
+                    "safety_gate",
+                )
 
             cancel_allowed = bool(safety["cancel_allowed"])
             self._cancel.clear()
@@ -632,8 +1064,13 @@ class OtaJobManager:
             try:
                 pause_poll_cb(True)
                 paused = True
+                if audit is not None:
+                    audit.record("polling_paused", {"paused": True}, flush=True)
             except Exception as exc:  # noqa: BLE001 - fail closed
-                return {"ok": False, "error": f"Could not pause device access for firmware update: {exc}"}
+                return _audit_fail(
+                    f"Could not pause device access for firmware update: {exc}",
+                    "pause_poll",
+                )
 
             with self._lock:
                 self._status.update(
@@ -657,6 +1094,8 @@ class OtaJobManager:
                     if self._cancel.is_set():
                         msg = "OTA cancelled before flashing"
                         outcome = {"phase": "error", "progress": 0, "message": msg, "error": msg}
+                        if audit is not None:
+                            audit.record("cancelled_before_download", {"message": msg}, flush=True)
                     else:
                         OTA_CACHE_DIR.mkdir(parents=True, exist_ok=True)
                         raw_fname = Path(urllib.parse.urlparse(file_link).path).name
@@ -667,7 +1106,22 @@ class OtaJobManager:
                             safe_ver = re.sub(r"[^A-Za-z0-9._-]", "_", target_ver)[:48].strip(".") or "update"
                             fname = f"{safe_tn}_{safe_ver}.bin"
                         cache_path = OTA_CACHE_DIR / fname
-                        fw_bytes, sha256 = _download_verified_firmware(file_link, chip=chip, timeout=30.0)
+
+                        def _dl_audit(kind: str, payload: dict[str, Any]) -> None:
+                            if audit is None:
+                                return
+                            if kind == "download_complete":
+                                audit.set_section("download", payload)
+                            audit.record(kind, payload, flush=True)
+
+                        if audit is not None:
+                            fw_bytes, sha256 = _download_verified_firmware(
+                                file_link, chip=chip, timeout=30.0, audit_cb=_dl_audit
+                            )
+                        else:
+                            fw_bytes, sha256 = _download_verified_firmware(
+                                file_link, chip=chip, timeout=30.0
+                            )
                         tmp_path = cache_path.with_suffix(cache_path.suffix + ".tmp")
                         try:
                             tmp_path.write_bytes(fw_bytes)
@@ -682,6 +1136,8 @@ class OtaJobManager:
                         if self._cancel.is_set():
                             msg = "OTA cancelled before flashing"
                             outcome = {"phase": "error", "progress": 0, "message": msg, "error": msg}
+                            if audit is not None:
+                                audit.record("cancelled_before_flash", {"message": msg}, flush=True)
                         else:
                             self._set(
                                 phase="flashing",
@@ -693,8 +1149,20 @@ class OtaJobManager:
                             if dev is None:
                                 raise RuntimeError("Device disconnected before flashing started")
 
+                            if audit is not None:
+                                audit.attach_packet_log()
+                                audit.record("flash_start", {
+                                    "chip": chip,
+                                    "target_version": target_ver,
+                                    "firmware_bytes": len(fw_bytes),
+                                    "sha256": sha256,
+                                    "cancel_allowed": cancel_allowed,
+                                }, flush=True)
+
                             def _on_prog(pct: int, msg: str) -> None:
                                 self._set(progress=int(pct), message=msg)
+                                if audit is not None:
+                                    audit.record("progress", {"pct": int(pct), "msg": msg})
 
                             if chip == "JL":
                                 ok_run, msg = dev.run_ota(
@@ -721,15 +1189,35 @@ class OtaJobManager:
                                 }
                             else:
                                 outcome = {"phase": "error", "message": msg, "error": msg}
+                            if audit is not None:
+                                audit.record("flash_finished", {
+                                    "ok": bool(ok_run),
+                                    "message": msg,
+                                }, flush=True)
                 except Exception as exc:  # noqa: BLE001 - report every worker failure via status
                     outcome = {"phase": "error", "message": str(exc), "error": str(exc)}
+                    if audit is not None:
+                        audit.record("worker_exception", {
+                            "error_type": type(exc).__name__,
+                            "error": str(exc),
+                            "traceback": traceback.format_exc(),
+                        }, flush=True)
+                finally:
+                    if audit is not None:
+                        audit.detach_packet_log()
                 # Unpause (and wait for the callback to finish) BEFORE marking the
                 # job inactive. That keeps `busy()` true until device polling is
                 # actually released, so a stale unpause can never race a new job.
                 try:
                     pause_poll_cb(False)
+                    if audit is not None:
+                        audit.record("polling_resumed", {"paused": False}, flush=True)
                 except Exception as exc:  # noqa: BLE001
                     sys.stderr.write(f"  OTA resume callback error: {type(exc).__name__}: {exc}\n")
+                    if audit is not None:
+                        audit.record("polling_resume_error", {"error": str(exc)}, flush=True)
+                if audit is not None:
+                    audit.finish(outcome)
                 with self._lock:
                     final = {
                         "active": False,
@@ -740,6 +1228,8 @@ class OtaJobManager:
                     }
                     if "progress" in outcome:
                         final["progress"] = outcome["progress"]
+                    if audit is not None:
+                        final["audit_event_count"] = audit.event_count()
                     self._status.update(final)
 
             try:
@@ -757,14 +1247,20 @@ class OtaJobManager:
                     )
                     self._thread = None
                 _resume_pause()
-                return {"ok": False, "error": f"Could not start firmware update worker: {exc}"}
+                return _audit_fail(f"Could not start firmware update worker: {exc}", "thread_start")
             started = True
-            return {
+            resp: dict[str, Any] = {
                 "ok": True,
                 "target_version": target_ver,
                 "file_link": file_link,
                 "cancel_allowed": cancel_allowed,
+                "audit_enabled": bool(audit is not None),
             }
+            if audit is not None:
+                resp["audit_log_id"] = audit.log_id
+                resp["audit_event_count"] = audit.event_count()
+                resp["audit_download_url"] = audit_url
+            return resp
         finally:
             if not started:
                 # Resume polling while still busy (`_starting` true), so a new
@@ -777,7 +1273,10 @@ class OtaJobManager:
         with self._lock:
             if not self._status["active"]:
                 return {"ok": True, "cancelled": False}
+            audit = self._audit
             if not self._status.get("cancel_allowed"):
+                if audit is not None:
+                    audit.record("cancel_blocked", {"reason": "no_cancel_phase"}, flush=True)
                 return {
                     "ok": False,
                     "error": (
@@ -786,4 +1285,6 @@ class OtaJobManager:
                     ),
                 }
             self._cancel.set()
+        if audit is not None:
+            audit.record("cancel_requested", {}, flush=True)
         return {"ok": True, "cancelled": True}

@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes are applied to the latest released minor line (`1.0.x`). Older
+Security fixes are applied to the latest released minor line (`1.1.x`). Older
 or modified builds are not supported.
 
 ## Reporting a vulnerability

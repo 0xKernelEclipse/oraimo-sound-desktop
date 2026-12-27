@@ -6,6 +6,33 @@
 
   let activeThemeId = "oraimo-legacy";
   let allThemes = [];
+  const APP_ICONS = [
+    {
+      id: "oraimo-official",
+      name: "oraimo Official (Default)",
+      desc: "Original oraimo Sound app icon",
+      src: "icons-app/oraimo-official.png",
+      favicon: "icons-app/oraimo-official.png",
+      type: "image/png",
+    },
+    {
+      id: "osd-stencil",
+      name: "OSD Stencil + LED",
+      desc: "Silk-screen monoline OSD with lime LED",
+      src: "icons-app/osd-stencil.svg",
+      favicon: "icons-app/osd-stencil.svg",
+      type: "image/svg+xml",
+    },
+    {
+      id: "osd-lime",
+      name: "OSD Lime Inverted",
+      desc: "High-contrast lime tile with dark OSD",
+      src: "icons-app/osd-lime.svg",
+      favicon: "icons-app/osd-lime.svg",
+      type: "image/svg+xml",
+    },
+  ];
+  let activeAppIconId = "oraimo-official";
   let devTab = "packets";
   let devPktsPaused = false;
   let devPollTimer = null;
@@ -101,14 +128,73 @@
   // Themes & Community Sharing
   // ------------------------------------------------------------------
 
+  function applyAppIcon(id, cache = true) {
+    const icon = APP_ICONS.find((item) => item.id === id) || APP_ICONS[0];
+    activeAppIconId = icon.id;
+    const fav = $("appFavicon");
+    const favPng = $("appFaviconPng");
+    const apple = $("appAppleIcon");
+    const aboutLogo = $("aboutLogo");
+    if (fav) {
+      fav.href = icon.favicon;
+      fav.type = icon.type;
+    }
+    if (favPng) {
+      favPng.href = icon.id === "oraimo-official" ? "favicon-32x32.png" : `icons-app/${icon.id}.png`;
+    }
+    if (apple) {
+      apple.href = icon.id === "oraimo-official" ? "apple-touch-icon.png" : `icons-app/${icon.id}.png`;
+    }
+    if (aboutLogo) {
+      aboutLogo.src = icon.src;
+    }
+    if (cache) {
+      try { localStorage.setItem("osd_app_icon", icon.id); } catch {}
+    }
+  }
+
+  function renderAppIcons() {
+    const grid = $("appIconGrid");
+    if (!grid) return;
+    grid.innerHTML = APP_ICONS.map((icon) => {
+      const active = icon.id === activeAppIconId ? "1" : "0";
+      return `
+        <div class="app-icon-card" data-active="${active}" data-app-icon-card="${esc(icon.id)}">
+          <div class="app-icon-preview">
+            <img src="${esc(icon.src)}" alt="${esc(icon.name)}" width="40" height="40">
+          </div>
+          <b>${esc(icon.name)}</b>
+          <small>${esc(icon.desc)}</small>
+          <button class="studio-btn sm ${active === "1" ? "solid" : ""}" type="button" data-select-icon="${esc(icon.id)}">
+            ${active === "1" ? "Active" : "Use Icon"}
+          </button>
+        </div>`;
+    }).join("");
+  }
+
+  async function selectAppIcon(id) {
+    applyAppIcon(id, true);
+    renderAppIcons();
+    try {
+      await req("/api/settings", { method: "POST", body: JSON.stringify({ app_icon: activeAppIconId }) });
+      const chosen = APP_ICONS.find((i) => i.id === activeAppIconId);
+      setMsg("themesStatus", `App icon set to: ${chosen ? chosen.name : activeAppIconId}`);
+    } catch (err) {
+      setMsg("themesStatus", err.message, true);
+    }
+  }
+
   async function loadThemes() {
     try {
-      const data = await req("/api/themes");
+      const [data, sRes] = await Promise.all([req("/api/themes"), req("/api/settings")]);
       allThemes = data.themes || [];
       activeThemeId = data.active || "oraimo-legacy";
       const cur = allThemes.find((t) => t.id === activeThemeId) || allThemes[0];
       if (cur) applyThemeVars(cur);
+      const savedIcon = (sRes && sRes.settings && sRes.settings.app_icon) || "oraimo-official";
+      applyAppIcon(savedIcon, true);
       renderThemes();
+      renderAppIcons();
       renderSettingsThemeSelect();
     } catch (err) {
       setMsg("themesStatus", err.message, true);
@@ -402,6 +488,11 @@
     });
     $("settingsPollSelect")?.addEventListener("change", (e) => updateSettings({ poll_interval_ms: Number(e.target.value) }));
 
+    $("appIconGrid")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-select-icon]");
+      if (btn) selectAppIcon(btn.dataset.selectIcon);
+    });
+
     $("themeGrid")?.addEventListener("click", async (e) => {
       const applyBtn = e.target.closest("[data-apply-theme]");
       if (applyBtn) return selectTheme(applyBtn.dataset.applyTheme);
@@ -634,6 +725,10 @@
       }
     },
     init() {
+      try {
+        const cachedIcon = localStorage.getItem("osd_app_icon");
+        if (cachedIcon) applyAppIcon(cachedIcon, false);
+      } catch {}
       bindAll();
       loadThemes();
       const initial = location.hash.replace(/^#\/?/, "");

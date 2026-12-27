@@ -27,6 +27,7 @@ import ota
 import runtime_paths
 import studio
 import transport
+import version
 from jl_rcsp import (
     ANC_LABEL,
     DEVICE_MAC,
@@ -1067,7 +1068,7 @@ class Controller:
             and ota.compare_versions(str(fw), str(cached.get("latest_version") or ""))
         )
 
-    def firmware_update(self, confirmed: bool = False) -> dict:
+    def firmware_update(self, confirmed: bool = False, debug_audit: bool = False) -> dict:
         if confirmed is not True:
             return {
                 "ok": False,
@@ -1108,6 +1109,7 @@ class Controller:
                 device_type=product.get("device_type"),
                 target_info=target_info,
                 confirmed=confirmed,
+                debug_audit=bool(debug_audit),
             )
 
     def find_device(self, on: bool) -> dict:
@@ -1441,8 +1443,35 @@ class Handler(SimpleHTTPRequestHandler):
             force = qs.get("refresh", ["0"])[0] == "1"
             self._json(self.controller.firmware_check(force=force))
             return
+        if route == "/api/version":
+            self._json({
+                "ok": True,
+                "version": version.__version__,
+                "tag": version.release_tag(),
+                "apk_compat_version": version.APK_COMPAT_VERSION,
+                "channel": "beta",
+            })
+            return
         if route == "/api/firmware/progress":
             self._json(self.controller.ota.status())
+            return
+        if route == "/api/firmware/audit-logs":
+            self._json({"ok": True, "logs": self.controller.ota.list_audit_logs()})
+            return
+        if route == "/api/firmware/audit-log":
+            req_id = qs.get("id", [None])[0]
+            result = self.controller.ota.get_audit_log_bytes(req_id)
+            if result is None:
+                self._json({"ok": False, "error": "OTA audit log not found"}, 404)
+                return
+            fname, data = result
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Disposition", f'attachment; filename="{fname}"')
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
             return
         if route == "/api/settings":
             self._json({"ok": True, "settings": self.controller.settings.get()})
@@ -1630,7 +1659,10 @@ class Handler(SimpleHTTPRequestHandler):
                 self._json(self.controller.set_model(dt_val, port.strip() if port and port.strip() else None))
                 return
             if route == "/api/firmware/update":
-                res = self.controller.firmware_update(confirmed=payload.get("confirmed") is True)
+                res = self.controller.firmware_update(
+                    confirmed=payload.get("confirmed") is True,
+                    debug_audit=payload.get("debug_audit") is True,
+                )
                 self._json(res, 200 if res.get("ok") else 400)
                 return
             if route == "/api/firmware/cancel":

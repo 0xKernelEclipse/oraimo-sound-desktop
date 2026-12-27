@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "oraimo-sound"
-version = "1.0.0"
-description = "Local desktop control panel and oraimo-cli for oraimo SpaceBuds / sound earbuds"
+dynamic = ["version"]
+description = "Oraimo Sound Desktop (OSD) — Your Oraimo devices. Beyond the official app."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.11"
@@ -14,7 +14,7 @@ dependencies = [
   "bleak==3.0.2",
 ]
 classifiers = [
-  "Development Status :: 5 - Production/Stable",
+  "Development Status :: 4 - Beta",
   "Environment :: Console",
   "License :: OSI Approved :: MIT License",
   "Operating System :: Microsoft :: Windows",
@@ -55,15 +55,24 @@ py-modules = [
   "studio",
   "tray",
   "transport",
+  "version",
 ]
 packages = ["ui"]
 include-package-data = true
+
+[tool.setuptools.dynamic]
+version = {attr = "version.__version__"}
 
 [tool.setuptools.package-data]
 ui = [
   "*.html",
   "*.js",
   "*.css",
+  "*.ico",
+  "*.png",
+  "*.svg",
+  "*.webmanifest",
+  "icons-app/*",
   "vendor/*",
   "assets/*.png",
   "assets/*.gif",

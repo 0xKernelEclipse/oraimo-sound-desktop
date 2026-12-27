@@ -1,455 +1,189 @@
-# spacebuds
+# Oraimo Sound Desktop (OSD)
 
-Local web control panel, command-line client, and desktop companion for oraimo
-Bluetooth audio devices. The project speaks the same device protocols as the
-oraimo Sound Android app: JieLi RCSP for SpaceBuds Neo+ and other JieLi models,
-and Bluetrum AB Mate for the BT family, over classic Bluetooth SPP/RFCOMM.
-BLE advertisements are decoded for product, MAC, and colour discovery.
+**Your Oraimo devices. Beyond the official app.**
 
-Every control verifies its result by reading state back from the device. The
-UI never displays a value that was not just reported by the hardware.
+[![CI](https://github.com/0xKernelEclipse/oraimo-sound-desktop/actions/workflows/ci.yml/badge.svg)](https://github.com/0xKernelEclipse/oraimo-sound-desktop/actions/workflows/ci.yml)
+![Version](https://img.shields.io/badge/version-v1.1.0-82e600?style=flat-square)
+![Status](https://img.shields.io/badge/status-Beta-f5a623?style=flat-square)
+![Python](https://img.shields.io/badge/python-3.11%2B-3776ab?style=flat-square)
+![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
 
-`spacebuds` is an unofficial community project. It is not affiliated with,
-sponsored by, or endorsed by oraimo or Transsion. See
-[Provenance](#license-and-provenance) for the status of app-derived artwork.
+> **Unofficial community project.** Not affiliated with, sponsored by, or endorsed by oraimo or Transsion. See [Known limitations and licensing](#known-limitations-and-licensing) for the redistribution status of app-derived artwork.
 
-![Control panel preview](preview.png)
+---
 
-## Release status
+![Oraimo Sound Desktop control panel showing SpaceBuds Neo+, battery levels, and Noise Control](docs/screenshots/home-anc.png)
 
-- Version 1.0.0, Python 3.11+ (tested on 3.12.10).
-- Automated verification covers 141 hardware-free hardening tests, 14 protocol
-  and transport tests, `node --check` on the UI scripts, and a headless Chromium
-  UI check (`tests/ui_check.py`). CI runs all of them on every push and pull
-  request.
-- **Hardware verification is community-driven.** The project was developed
-  around the SpaceBuds Neo+ (device type 3231) and the protocol information in
-  the official app. Speaker models, Bluetrum models, and wired hardware paths
-  need reports from users who own those devices.
-- **Firmware flashing is safety-gated but not live-tested in this repository.**
-  It is covered by scripted-transport tests only. Review the safety gates and
-  use the official app if you are unsure.
-- Remaining engineering and licensing caveats are documented in
-  [`docs/AUDIT.md`](docs/AUDIT.md).
+## What is Oraimo Sound Desktop?
+
+oraimo ships its companion controls only as a mobile app. When you switch to a laptop or desktop, you lose ANC switching, custom EQ curves, Game Mode, Sound360, touch-gesture remapping, and firmware checks.
+
+**Oraimo Sound Desktop** (`OSD`, package `oraimo-sound`) fills that gap by speaking the same native Bluetooth SPP/RFCOMM protocols as the official **oraimo Sound** app (`V1.3.3`) — locally on your machine, with no cloud account and no telemetry.
+
+What makes it different:
+- **Never fakes hardware state:** every control reads back directly from the earbuds before updating the UI.
+- **More than a phone port:** includes **Studio** (themes, Smart Profiles, WHEN/IF/THEN automation hooks), **Developer Tools** (live RCSP/AB Mate packet inspector, diagnostics, battery intelligence), **`oraimo-cli`**, and an optional system tray companion.
+- **Safety-first & loopback-only:** strict `127.0.0.1` security boundary, CSP headers, double-gated firmware updates, and high-verbosity OTA debug audit logs for safe community debugging.
 
 ## Features
 
-| Area | What it provides |
-| --- | --- |
-| Device setup | Automatic serial/SPP port detection, BLE beacon discovery, product and colour variant selection, reconnect and unbind |
-| Audio controls | Noise control (off / ANC / transparency), Game mode, Sound360 spatial audio, Find device, dual-device connection, Bluetooth name |
-| Equalizer | Native device presets, up to five custom curves **per physical device**, mode 7 Hidden/Tahsan preset where supported, and Exclusive SpaceBox presets on every device |
-| Touch controls | Per-ear gesture modes (None / Music / Volume) and per-gesture action mapping, verified by readback |
-| Firmware | Cloud update check, release details, PAG animation preview, and confirmed OTA updates with preflight safety gates, progress, and cancellation rules |
-| Studio | Themes with share codes and import/export, smart profiles, WHEN/IF/THEN hooks, settings, and developer tools |
-| Developer tools | Live packet inspector, diagnostics JSON, battery drain/imbalance summary, raw command console with OTA opcodes blocked |
-| CLI | `oraimo-cli`, a loopback-only client for every server feature; does not open the serial port directly |
-| Tray companion | Optional system tray icon and global hotkeys for ANC cycle, Game toggle, and opening the panel |
+### Control panel
+- Auto-detection of classic Bluetooth SPP/RFCOMM ports and BLE advertisement decoding (product ID, MAC, color variant)
+- Live per-ear & case battery monitoring, reconnect, and unbind
+- Noise Control (Off / Active Noise Cancellation / Transparency), Game Mode, Sound360 spatial audio, dual-device toggle, Find Device, and Bluetooth renaming *(shown per device capabilities)*
+- Native EQ presets, up to **5 custom curves per physical device**, Hidden/Tahsan mode-7 preset where supported, and **Exclusive SpaceBox** presets on every device
+- Per-ear touch gesture modes and action remapping with readback verification
+- Cloud firmware check with release notes, PAG hero animations, experimental flash warning modal, and high-verbosity audit log export
 
-### Exclusive SpaceBox presets
+### Desktop Studio
+- **Themes:** `Oraimo Legacy` (default) plus built-in themes, custom theme editor, `.json` import/export, and share codes
+- **Smart Profiles:** one-click bundles of ANC, EQ, Game Mode, and Sound360
+- **Hooks & Events:** local `WHEN → IF → THEN` automation engine (device connect, battery thresholds, ANC/Game changes, time windows)
+- **Developer Tools:** live RCSP / AB Mate packet inspector, diagnostics JSON, battery drain/imbalance tracker, and raw command console *(OTA opcodes safety-blocked)*
 
-Every device gets an **Exclusive** section with the six SpaceBox presets:
-Movie, Music, News, Sport, Night, and Game, with a Tahsan-style banner. The
-behavior differs by device class:
+### CLI & tray companion
+- **`oraimo-cli`:** scriptable, loopback-only client covering every server feature without opening serial ports directly
+- **`oraimo-tray`:** optional system tray menu and global hotkeys (`Ctrl+Alt+A` ANC cycle, `Ctrl+Alt+G` Game toggle, `Ctrl+Alt+O` open window)
 
-- **Speaker models** (`eq_style == "speaker"`: SpaceBox 300/3001/3002/3003,
-  SpaceBox Active, SpaceBox Pro, SpaceBox Max, HomeBox) have these as native
-  firmware EQ modes **1, 2, 3, 4, 5, and 8**. Tapping a tile writes that native
-  mode. The six presets are removed from the main preset grid so they are not
-  duplicated.
-- **All other models** (earbuds and headsets) still see the same section, but
-  the presets are applied by writing the preset's 10-band curve as Custom EQ
-  (`POST /api/eq` with `{"mode": 6, "values": [...]}`). If the device reads
-  back that curve, the matching exclusive tile is highlighted.
+## Compatibility
 
-### Equalizer and custom curves
+> **Honest verification status:** A catalog of 66 entries does **not** mean 66 hardware-tested devices. Help expand this table by opening a GitHub issue with your device model and diagnostics output.
 
-The firmware uses a 10-band curve; the custom editor exposes 7 bands and keeps
-bands 7–9 at zero, matching the official app. Mode 6 is the single custom slot
-on the device, so the panel stores named curves locally and pushes the selected
-curve to that slot:
+| Tier | Scope | Status |
+| --- | --- | --- |
+| **Hardware tested** | **oraimo SpaceBuds Neo+** (`device_type: 3231`, `JL` RCSP, Windows `COM` SPP) | Core controls verified (ANC, Game, Sound360, EQ 1–7, Custom EQ, battery, touch controls, reconnect/unbind) |
+| **Protocol implemented** | JieLi RCSP (`jl_rcsp.py`) & Bluetrum AB Mate (`bluetrum_abmate.py`) | Covered by scripted protocol & transport tests; awaiting community hardware reports on additional models |
+| **Catalog entries** | 66 total entries (34 JieLi, 32 Bluetrum, including 8 SpaceBox/HomeBox speakers) | Metadata, presets, and feature flags imported from APK; **awaiting community testing** |
+| **Live firmware flashing** | Cloud check + gated OTA writer (`JL` `.ufw`, `BT` `.fot`/`.bin`) | **EXPERIMENTAL — NOT live-tested on physical hardware.** Use the official phone app if guaranteed recovery matters |
 
-- Custom curves are scoped per device using `MAC_DEVICE_TYPE` (or
-  `dt_DEVICE_TYPE` before a MAC is known), so two units of the same model do not
-  share presets. See [`docs/AUDIT.md`](docs/AUDIT.md#per-device-custom-eq-storage).
-- `custom_eq.json` uses a versioned v2 format. Legacy single-device files are
-  read into the default bucket and rewritten as v2 on the next save.
-- Mode 8 (Game) is accepted by the API, profiles, and CLI. It is only valid
-  natively on models whose catalog presets include mode 8.
-- Mode 7 is the Tahsan/Hidden preset for supported models. Some firmware reads
-  back zeros for mode 7; that is expected behavior.
+**Operating systems:** Python 3.11+ on **Windows** (primary tested, `COM` SPP), **Linux** (`/dev/rfcomm*` / `AF_BLUETOOTH`), and **macOS** (`/dev/cu.*`).
 
-### UI resilience
-
-- **Icon fallback:** `ui/icons-fallback.js` loads before the full
-  `ui/icons.js` and provides a minimal inline SVG icon set if the full file
-  fails. The full file replaces it when it loads, and icon lookups are guarded
-  so a missing icon cannot abort rendering. `tests/ui_check.py` verifies the
-  fallback by blocking `icons.js` at the network layer.
-- **PAG product animation:** the hero area uses the vendored libpag Web SDK
-  when a product variant has a `.pag` asset and falls back to static artwork.
-  Animations are fetched from the local server and cached under the cache
-  directory.
-- **Image resilience:** product images use blur-up loading, retry fallback
-  sources on error, and fall back to an inline placeholder if all sources fail.
-- **Milestone cards:** unfinished Studio areas show their milestone card and a
-  link to the project's GitHub issues at
-  `https://github.com/0xKernelEclipse/spacebuds`.
-
-## Installation
+## Quick start
 
 ### Requirements
+- Python **3.11+** (tested on 3.12.10)
+- `pyserial==3.5` and `bleak==3.0.2` (on Windows, always pass `-c constraints.txt` to keep `winrt-*` on the verified 3.2.1 line)
+- Pair your oraimo earbuds/speaker with your OS over Bluetooth first (close the phone app — SPP is exclusive)
 
-- Python 3.11 or newer.
-- `pyserial==3.5` and `bleak==3.0.2`.
-- On Windows, the `winrt-*` packages are pinned to the 3.2.1 line through
-  `constraints.txt`. Without the constraint, pip can resolve the unverified
-  winrt 4.x line for bleak.
-- Optional tray dependencies: `pystray`, `pillow`, `keyboard`.
-
-### From a source checkout
+### Install & launch (from source)
 
 ```bash
+git clone https://github.com/0xKernelEclipse/oraimo-sound-desktop.git
+cd oraimo-sound-desktop
 python -m venv .venv
-# Windows: .venv\Scripts\activate
-# Linux/macOS: . .venv/bin/activate
+
+# Windows
+.venv\Scripts\activate
+# Linux / macOS
+source .venv/bin/activate
+
 python -m pip install -r requirements.txt -c constraints.txt
 python server.py
 ```
 
-On Windows you can also use `run.bat` or `run.bat COM4`. Pass a serial port to
-override auto-detection:
-
-```bash
-python server.py COM4
-python server.py /dev/rfcomm0 --no-open
-```
-
-### Installed package (wheel or editable)
-
-The project packages all Python modules and the `ui/` assets. Install it to get
-the `oraimo-sound`, `oraimo-cli`, and `oraimo-tray` entry points:
+### Install as a package (wheel or local install)
 
 ```bash
 python -m pip install -c constraints.txt .
-oraimo-sound
-oraimo-cli --version
+oraimo-sound          # launches panel at http://127.0.0.1:8737/
+oraimo-cli --version  # prints oraimo-cli 1.1.0
 ```
 
-For development, install in editable mode with the test extras:
-
-```bash
-python -m pip install -c constraints.txt -e ".[dev]"
-python -m playwright install chromium
-```
-
-To build a wheel explicitly:
+To build a wheel directly:
 
 ```bash
 python -m pip wheel . --no-deps -w dist
-python -m pip install -c constraints.txt dist/oraimo_sound-1.0.0-py3-none-any.whl
+python -m pip install -c constraints.txt dist/oraimo_sound-1.1.0-py3-none-any.whl
 ```
 
-The wheel contains the ten Python modules and the `ui/` package data (HTML, CSS,
-JS, vendored libpag, icons, and product artwork). It does not contain local
-state files, caches, logs, or the `RealApp/` directory.
-
-### Optional tray companion
+Optional system tray companion:
 
 ```bash
 python -m pip install -c constraints.txt ".[tray]"
 oraimo-tray
 ```
 
-`oraimo-tray` reads shortcuts from `settings.json` and talks to the running
-server on `http://127.0.0.1:<SPACEBUDS_WEB_PORT or 8737>`. The tray is useful
-only while the server is running; it also provides Open panel, Cycle ANC mode,
-Toggle Game mode, and Quit.
+> **First connection:** Oraimo Sound Desktop auto-detects your Bluetooth SPP port and opens the desktop app window. To override the port, run `oraimo-sound COM4` (Windows) or `oraimo-sound /dev/rfcomm0 --no-open` (Linux).
 
-## Running the server
+## Screenshots
 
-`oraimo-sound` (or `python server.py`) starts a loopback-only HTTP server and
-opens the panel in an app window:
+| Control Panel (Home / ANC) | Equalizer (Custom, Exclusive & Hidden) |
+| --- | --- |
+| ![Home and ANC controls](docs/screenshots/home-anc.png) | ![Equalizer view](docs/screenshots/equalizer.png) |
 
-```bash
-oraimo-sound [PORT] [--web-port N] [--no-open]
-oraimo-cli serve [PORT] [--web-port N] [--no-open]
-```
+| Studio (Themes & Share Codes) | Developer Tools (Packet Inspector) |
+| --- | --- |
+| ![Studio themes](docs/screenshots/studio-themes.png) | ![Developer tools](docs/screenshots/developer-tools.png) |
 
-- Default address: `http://127.0.0.1:8737/`.
-- `PORT` is a serial port such as `COM4`; omitted means auto-detect.
-- `--web-port` overrides the HTTP port, as does `SPACEBUDS_WEB_PORT`.
-- `--no-open` suppresses the automatic browser/app window.
-- On Windows the window opens as an Edge app window; on macOS/Linux an installed
-  Chromium-family browser is used if available, otherwise the default browser.
+| Experimental Firmware Warning Modal |
+| --- |
+| ![Experimental firmware flash warning modal](docs/screenshots/firmware-warning.png) |
 
-### Data and cache locations
+## CLI showcase
 
-`runtime_paths.py` chooses state locations so upgrades do not overwrite user
-settings:
-
-| Layout | Data directory | Cache directory |
-| --- | --- | --- |
-| Source checkout (`pyproject.toml` beside the modules) | project folder | `<project>/.cache` |
-| Installed wheel — Windows | `%APPDATA%\oraimo-sound` | `<data dir>\cache` |
-| Installed wheel — macOS | `~/Library/Application Support/oraimo-sound` | `<data dir>/cache` |
-| Installed wheel — Linux | `$XDG_CONFIG_HOME/oraimo-sound` or `~/.config/oraimo-sound` | `<data dir>/cache` |
-
-Overrides:
-
-- `SPACEBUDS_DATA_DIR` — writable state directory (`settings.json`,
-  `themes.json`, `profiles.json`, `hooks.json`, `custom_eq.json`,
-  `variants.json`).
-- `SPACEBUDS_CACHE_DIR` — cache directory for OTA files and PAG animations.
-
-Environment variables are read at process start. Back up the data directory
-before upgrading or moving between source and installed layouts.
-
-## Command-line client: `oraimo-cli`
-
-`oraimo-cli` is a thin loopback-only HTTP client. It never opens a serial port
-and never touches device state directly; every command goes through the running
-server, so the server's validation, OTA safety gates, and readback checks remain
-the single authority.
+`oraimo-cli` talks exclusively to the running loopback server (`http://127.0.0.1:8737/`), keeping all validation and safety gates in one place:
 
 ```bash
-oraimo-cli serve --no-open          # start the control server in the foreground
-oraimo-cli status                   # connection, battery, ANC, Game, Sound360
-oraimo-cli doctor                   # server reachability, security headers, device state
-oraimo-cli ports --scan             # serial ports and BLE beacons
-oraimo-cli catalog --chip JL        # search the built-in catalog
-oraimo-cli anc noise                # off | noise | transparency | 0 | 1 | 2
-oraimo-cli game toggle              # on | off | toggle (omit to show)
-oraimo-cli eq set 6 3 2 1 0 0 -1 -2 0 0 0
-oraimo-cli settings set --hooks on --poll-ms 6000
-oraimo-cli firmware check
-oraimo-cli firmware update --confirm-version 1.2.4 --yes
-oraimo-cli dev packets --since 100
-oraimo-cli --json state             # raw JSON for any command
+oraimo-cli status                           # connection, battery, ANC, Game, Sound360
+oraimo-cli doctor                           # server health, security headers, device state
+oraimo-cli ports --scan                     # serial/SPP ports and BLE beacons
+oraimo-cli catalog --chip JL                # search the 66-product catalog
+oraimo-cli anc noise                        # off | noise | transparency | 0 | 1 | 2
+oraimo-cli game toggle                      # on | off | toggle
+oraimo-cli eq set 6 3 2 1 0 0 -1 -2 0 0 0   # apply a custom 10-band EQ curve
+oraimo-cli firmware check                   # query official oraimo OTA cloud
+oraimo-cli dev packets --since 100          # tail live RCSP / AB Mate frames
+oraimo-cli --json state                     # machine-readable output
 ```
 
-Commands:
+Run `oraimo-cli --help` or `oraimo-cli <command> --help` for all commands (`profiles`, `themes`, `settings`, `hooks`, `keys`, `dual`, `find`, `name`, `variant`, `firmware update --confirm-version X --yes`, etc.).
 
-```text
-status, state, doctor, ports, catalog, device, eq, anc, game, space, find,
-dual, name, variant, connect, unbind, keys, profiles, themes, settings, hooks,
-firmware, dev, serve
-```
+## Architecture
 
-Run `oraimo-cli <command> --help` for exact options.
+- **Transport (`transport.py`):** classic Bluetooth SPP/RFCOMM across Windows (`COM`), Linux (`/dev/rfcomm*` / native sockets), and macOS (`/dev/cu.*`), plus BLE beacon scanning (`0x0942`, `0x0301`, `0x4301`, `0x05D6`).
+- **Protocols (`jl_rcsp.py`, `bluetrum_abmate.py`):** JieLi RCSP (`FE DC BA ... EF`) and Bluetrum AB Mate framing implemented from the shipped **oraimo Sound V1.3.3** APK.
+- **Local API & UI (`server.py`, `ui/`):** threaded loopback HTTP server, readback-verified controller, static UI with `icons-fallback.js`, vendored `libpag`, and blur-up image resilience.
+- **Studio & CLI (`studio.py`, `cli.py`, `tray.py`):** persistent JSON stores via `runtime_paths.py`, packet log with real-time listeners, and thin HTTP CLI/tray companions.
 
-- **Target selection:** `--url http://127.0.0.1:8737` (or
-  `127.0.0.1:<port>` / `localhost:<port>`), `ORAIMO_URL`, or
-  `SPACEBUDS_WEB_PORT`. The URL must be plain `http://` to a bare loopback
-  origin — no credentials, paths, queries, or remote hosts. Anything else is
-  rejected before a socket is opened.
-- **Global flags:** `--url`, `--json`, `--yes`/`-y`, and `--timeout` (1–120 s)
-  may appear before or after the subcommand.
-- **Request shape:** every request carries an explicit loopback `Host:
-  host:port`; `POST` sends compact JSON with `Content-Type: application/json`
-  and a matching `Origin`; `GET` sends neither `Content-Type` nor `Origin`.
-- **Response handling:** non-JSON HTTP errors (for example an HTML 500 page)
-  become `HTTP <status>: non-JSON response from server`; response bodies are
-  never echoed. Responses are capped at 8 MiB.
-- **Confirmation:** `unbind`, `eq delete`, `profiles delete`, `themes delete`,
-  `hooks run/delete/clear-logs`, `dev command`, and `dev clear` prompt `[y/N]`
-  on a terminal. Non-interactive runs need `--yes` or fail before any HTTP
-  request is sent.
-- **Firmware updates are double-gated:** `firmware update` requires `--yes`
-  **and** `--confirm-version X`. The CLI re-runs
-  `/api/firmware/check?refresh=1` and refuses without POSTing unless the check
-  reports `ok`, `has_update`, `latest_version == X`, `ota_safe`, and
-  `battery_ok`. Only then does it POST `/api/firmware/update
-  {"confirmed": true}`.
+Deep-dive internals (Exclusive SpaceBox presets, Custom EQ v2 per-device storage, data/cache paths, full layout, and OTA audit log schema) live in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-## Security boundary
+## Security and firmware safety
 
-The HTTP API and UI listen only on `127.0.0.1`. On top of that:
+- **Local security boundary:** binds strictly to `127.0.0.1` with Host allowlist, Origin allowlist, JSON-only `POST`, 1 MiB body cap, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, and a strict Content-Security-Policy (`script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'` for vendored `libpag`). **Never expose the port through a tunnel or reverse proxy.** See [`SECURITY.md`](SECURITY.md).
+- **Firmware warning modal:** starting a firmware update opens a concise confirmation dialog marked **Experimental** summarizing the enforced safety checks, requiring an explicit acknowledgment checkbox before enabling either action (**Flash with debug log** or **Flash without log**).
+- **High-verbosity OTA debug audit log:** choosing **Flash with debug log** records environment metadata, sanitized TargetInfo, preflight checks, cloud response, HTTP download headers/CRC32/SHA-256, and every `TX`/`RX`/`NOTIFY` protocol frame (MACs and home paths redacted). Download it directly from the progress card (`GET /api/firmware/audit-log`) and attach it to a [GitHub issue](https://github.com/0xKernelEclipse/oraimo-sound-desktop/issues/new) if anything goes wrong.
+- **Protocol safety gates:** HTTPS-only `audio.oraimo.com` allowlist (including redirects), chip/extension match (`JL` `.ufw`, `BT` `.fot`/`.bin`), exact `Content-Length` & SHA-256 checks, strictly `> 20%` battery & both TWS buds connected, single-backup JieLi hard-block, no-cancel phase locks, and OTA opcode blocking in the raw console.
 
-- **Strict `Host` allowlist:** only `127.0.0.1:<port>` or `localhost:<port>`
-  for the actual listening port. Other hosts, including DNS-rebinding names,
-  receive `403`.
-- **Strict `Origin` allowlist on `POST`:** same loopback origins only. A
-  foreign `Origin` is rejected.
-- **JSON only on `POST`:** `Content-Type: application/json` is required.
-- **Bodies are drained before rejection** (up to 64 KiB) so Windows clients see
-  a clean HTTP response instead of a connection reset.
-- **Request body cap:** 1 MiB (`MAX_BODY_BYTES`); oversized bodies are treated
-  as empty and rejected by route validation.
-- **Security headers on every response,** including rejected requests:
-  `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
-  `Referrer-Policy: no-referrer`, and a `Content-Security-Policy`.
-  `Server` is `oraimo-sound` with the Python version suppressed; sockets time
-  out after 30 seconds.
-- **Content-Security-Policy:**
+## Testing and reliability
 
-  ```text
-  default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval';
-  style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:;
-  media-src 'self' blob:; font-src 'self' data:; connect-src 'self';
-  object-src 'none'; base-uri 'none'; frame-ancestors 'none';
-  form-action 'self'; worker-src 'self' blob:
-  ```
-
-  `'wasm-unsafe-eval'` and `'unsafe-eval'` are required by the vendored libpag
-  runtime (WebAssembly plus Emscripten/embind `new Function` dispatch);
-  `'unsafe-inline'` is required for dynamically set style attributes. Script
-  elements remain restricted to same-origin files. The policy is exercised
-  end-to-end by `tests/ui_check.py`; see
-  [`docs/AUDIT.md`](docs/AUDIT.md#content-security-policy) for the residual-risk
-  assessment.
-
-There is deliberately no remote authentication because the server is
-single-user and bound to loopback. **Do not expose it through a reverse proxy,
-tunnel, or port forward.** The device link is also exclusive: close the panel
-before using the official phone app.
-
-### Firmware and OTA safety gates
-
-- Explicit user confirmation (`confirmed: true`) before starting.
-- HTTPS-only `audio.oraimo.com` allowlist, including redirect destinations.
-- Firmware extension must match chip family (`JL` `.ufw`; `BT` `.fot`/`.bin`).
-- `Content-Length` check, size bounds, atomic cache write, and SHA-256
-  verification.
-- Battery must be strictly above 20%; TWS models require both buds connected
-  (headsets/speakers use the non-TWS bypass list).
-- Single-backup JieLi devices are hard-blocked to prevent bricks.
-- No-cancel device phases reject cancellation; cancellation is allowed only
-  where the firmware supports it.
-- The developer raw command console blocks OTA opcodes and payloads over 256
-  bytes.
-
-These gates are implemented and covered by scripted tests, not by a live flash
-against every model.
-
-## How it talks
-
-The earbuds expose **classic Bluetooth SPP** (UUID `00001101-...`), not BLE.
-Windows binds it to a COM port; Linux uses `/dev/rfcomm*` or native
-`AF_BLUETOOTH`/`BTPROTO_RFCOMM` sockets; macOS uses `/dev/cu.*`. JieLi RCSP
-frames use:
-
-```text
-FE DC BA | flags | opcode | len_hi len_lo | data | EF
-```
-
-Session start uses a fixed handshake with no crypto: a reset frame, then a
-17-byte seed (`0x01` + 16 zero bytes), then the device answers. Bluetrum
-devices use AB Mate command framing with fragment reassembly. BLE
-advertisements on company IDs `0x0942`, `0x0301`, `0x4301`, and `0x05D6` are
-decoded for product ID, classic MAC, and colour index.
-
-Framing, attribute layouts, and custom command shapes were implemented from the
-shipped oraimo Sound APK (version 1.3.3) and device exploration; they are not
-from a public specification. The catalog contains 66 products: 34 JieLi
-entries and 32 Bluetrum entries, including 8 speaker models.
-
-## Project layout
-
-- `server.py` — HTTP API, static UI server, single serial connection behind a
-  lock, Host/Origin/JSON checks, security headers, CSP, controller.
-- `runtime_paths.py` — source-checkout versus installed-wheel data and cache
-  paths, environment overrides.
-- `cli.py` — `oraimo-cli` loopback HTTP client.
-- `transport.py` — cross-platform SPP/RFCOMM serial and BLE discovery layer.
-- `jl_rcsp.py` — JieLi RCSP protocol client.
-- `bluetrum_abmate.py` — Bluetrum AB Mate protocol client.
-- `catalog.py` — 66-product catalog, variants, presets, BLE beacon decoder.
-- `studio.py` — themes, settings, profiles, hook engine, packet log, battery
-  tracker.
-- `ota.py` — cloud firmware checks, PAG manifest/download, OTA safety gates,
-  job manager.
-- `tray.py` — optional tray icon and global hotkeys.
-- `ui/` — control panel (`index.html`, `app.js`, `studio.js`, `app.css`),
-  `icons-fallback.js` and `icons.js`, `assets/` artwork, and `vendor/` libpag.
-- `tests/ui_check.py` — headless Chromium UI regression check with a fake
-  controller.
-- `test_hardening.py`, `test_protocols.py` — hardware-free regression suites.
-- `test_device.py`, `test_api.py`, `test_ui.py` — manual hardware / live-server
-  checks, not run in CI.
-- `probe_*.py` — protocol exploration scripts kept as documentation of how
-  command shapes were identified.
-- `docs/AUDIT.md` — audit findings, accepted behavior, and known limitations.
-- `LICENSE`, `PROVENANCE.md`, `licenses/Apache-2.0.txt` — licensing and
-  third-party notices.
-- `CONTRIBUTING.md`, `SECURITY.md` — contribution and vulnerability reporting
-  guidance.
-
-## Verification
-
-Hardware-free suites:
+GitHub Actions (`.github/workflows/ci.yml`) runs every automated check on every push and pull request:
 
 ```bash
-python test_protocols.py
-python test_hardening.py
-node --check ui/app.js
-node --check ui/studio.js
-node --check ui/icons.js
-node --check ui/icons-fallback.js
-python tests/ui_check.py
+python -X utf8 scripts/check_version.py   # SemVer format & repo consistency
+python -X utf8 test_hardening.py          # hardening, API, CLI, OTA audit & UI invariants
+python -X utf8 test_protocols.py          # catalog, BLE, Bluetrum, JieLi & OTA gates
+node --check ui/app.js                    # (also studio.js, icons.js, icons-fallback.js)
+python -X utf8 tests/ui_check.py          # headless Chromium check under real CSP
 ```
 
-- `test_hardening.py`: 141 tests covering stores, API validation, security
-  headers and CSP, CLI boundary and confirmation gating, runtime paths,
-  per-device custom EQ, profile validation, OTA parsing, tray config, and UI
-  static invariants.
-- `test_protocols.py`: 14 tests covering catalog assets and BLE decoding,
-  Bluetrum fragment/state parsing, JieLi OTA and dual-device paths, OTA safety
-  gates, and transport enumeration. It includes a live check against
-  `audio.oraimo.com` (OTA lookup and PAG download), so it needs network access
-  and can fail if the vendor endpoint is unavailable.
-- `tests/ui_check.py`: serves the real `ui/` tree through `server.Handler` with
-  a fake controller for a SpaceBuds Neo+ (3231), FreePods 3C (104), SpaceBox
-  (300), and SpaceBox (3001). It verifies the Exclusive section, banner, click
-  request bodies, highlighting, full icon loading, blocked-`icons.js` fallback,
-  CSP delivery, libpag initialization under the CSP, and zero page or console
-  errors. Requires `pip install playwright` and
-  `python -m playwright install chromium`.
+Manual live-hardware checks (excluded from CI): `python test_device.py`, `python test_api.py`, and `python test_ui.py`.
 
-Manual hardware checks (not part of CI):
+Tagged releases (`v*.*.*`) are built and published automatically by `.github/workflows/release.yml` with wheel, sdist, and `SHA256SUMS.txt` checksums.
 
-```bash
-python test_device.py   # requires the earbuds and an exclusive serial port
-python test_api.py      # requires a running server on port 8737
-python test_ui.py       # requires Playwright and a running server
-```
+## Known limitations and licensing
 
-`test_device.py` prints a PASS/FAIL line per write and restores ANC, Game mode,
-spatial audio, EQ mode, and the key mapping when it finishes.
+- **Beta hardware coverage:** only SpaceBuds Neo+ (`3231`) is hardware-verified today; speaker modes, Bluetrum devices, and other models need community reports.
+- **Experimental firmware flashing:** covered by scripted tests, **not** live-tested on hardware.
+- **Custom EQ editor:** exposes 7 of 10 bands (bands 7–9 remain at 0 dB, matching the official app).
+- **Exclusive Bluetooth link:** close Oraimo Sound Desktop before using the official mobile app.
+- **Unresolved artwork rights:** original source code and docs are **MIT licensed** ([`LICENSE`](LICENSE)). Product artwork, icons, and catalog data derived from the oraimo Sound APK are **outside the MIT License** with unresolved redistribution status — see [`PROVENANCE.md`](PROVENANCE.md). Vendored `libpag` is Apache-2.0 (`licenses/Apache-2.0.txt`).
+- Full audit notes: [`docs/AUDIT.md`](docs/AUDIT.md).
 
-CI (`.github/workflows/ci.yml`) runs on Ubuntu with Python 3.12 and Node.js
-22: installs the package and Playwright Chromium, runs both Python suites,
-`node --check` on all four UI scripts, runs `tests/ui_check.py`, and verifies
-the built wheel contents.
+## Contributing
 
-## Limitations
+Contributions — especially hardware verification reports, bug fixes, community themes, and protocol decoders — are welcome!
 
-The full list is in [`docs/AUDIT.md`](docs/AUDIT.md). The most important ones:
-
-- **Asset licensing is unresolved.** Product artwork, icons, and catalog data
-  derived from the oraimo Sound APK are not covered by the MIT License, and
-  redistribution permission has not been established. See
-  [`PROVENANCE.md`](PROVENANCE.md).
-- **Hardware coverage is incomplete.** Only real users can validate other
-  models, speaker native modes, and firmware behavior on their hardware.
-- **Firmware flashing has not been live-tested here.** Use the official app if
-  you need guaranteed recovery.
-- **The custom EQ editor exposes 7 of 10 bands** and keeps bands 7–9 at zero.
-- **The serial port is exclusive.** The official app cannot connect while the
-  panel holds the device.
-- **Cloud services are external.** Update checks and PAG downloads depend on
-  `audio.oraimo.com` and its terms.
-- **Unrecognized devices fall back to SpaceBuds Neo+ metadata** until a product
-  match is found; see [`docs/AUDIT.md`](docs/AUDIT.md).
-
-## License and provenance
-
-Original source code and documentation are released under the MIT License; see
-[`LICENSE`](LICENSE). The MIT License does not cover oraimo app-derived artwork
-or the vendored libpag files. libpag is licensed under Apache-2.0; its license
-text is shipped in `licenses/Apache-2.0.txt` and
-`ui/vendor/libpag.LICENSE.txt`. Full details, including the unresolved
-redistribution status of oraimo artwork, are in [`PROVENANCE.md`](PROVENANCE.md).
-
-Contributions are welcome; read [`CONTRIBUTING.md`](CONTRIBUTING.md) first.
-Report security issues according to [`SECURITY.md`](SECURITY.md).
+- Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request.
+- Follow the SemVer release rules in [`docs/VERSIONING.md`](docs/VERSIONING.md).
+- Report security issues privately via [`SECURITY.md`](SECURITY.md).
+- Tested another oraimo model? Open an issue with your `device_type`, firmware version, and `oraimo-cli device` output.

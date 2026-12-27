@@ -3,16 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>oraimo sound</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="app.css?v=141">
+<title>Oraimo Sound Desktop</title>
+<link rel="icon" id="appFavicon" href="favicon.ico" sizes="any">
+<link rel="icon" id="appFaviconPng" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="apple-touch-icon" id="appAppleIcon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="stylesheet" href="app.css?v=145">
 </head>
 <body>
 <div class="glow" id="glow" aria-hidden="true"></div>
 
 <header class="topbar" id="topbar">
   <button class="backbtn" id="backBtn" type="button" aria-label="Back" data-icon="back"></button>
-  <span class="topbar-title" id="topTitle">oraimo sound</span>
+  <span class="topbar-title" id="topTitle">Oraimo Sound Desktop</span>
   <button class="textbtn" id="saveEq" type="button" hidden>Save</button>
   <button class="pill-save" id="saveLang" type="button" hidden disabled>Save</button>
   <span class="dot" id="connDot" data-state="off" hidden aria-hidden="true"></span>
@@ -115,9 +118,11 @@
   <!-- ==================== about oraimo sound ==================== -->
   <section class="screen screen-about" id="screen-about" hidden>
     <div class="about-top">
-      <span class="about-logo" data-icon="about-logo"></span>
-      <div class="about-name">oraimo sound</div>
-      <div class="about-version">version V1.3.3</div>
+      <img class="about-logo" id="aboutLogo" src="icons-app/oraimo-official.png" alt="OSD" width="76" height="76">
+      <div class="about-name">Oraimo Sound Desktop</div>
+      <div class="about-tagline">Your Oraimo devices. Beyond the official app.</div>
+      <div class="about-version" id="aboutVersion">OSD v1.1.0 (Beta)</div>
+      <div class="about-compat" id="aboutCompat">Protocol compatibility: oraimo sound V1.3.3</div>
     </div>
     <div class="about-bottom">
       <div class="about-copy">To learn more, please visit our website</div>
@@ -364,6 +369,13 @@
         <div class="fw-progress-box" id="fwProgressBox" hidden>
           <div class="fw-progress-bar"><span id="fwProgressFill" style="width:0%"></span></div>
           <div class="fw-progress-msg" id="fwProgressMsg">Preparing...</div>
+          <div class="fw-audit-row" id="fwAuditRow" hidden>
+            <span class="fw-audit-badge" id="fwAuditBadge">Debug Audit: 0 events</span>
+            <div class="fw-audit-actions">
+              <a class="fw-audit-btn" id="fwAuditDownloadBtn" href="/api/firmware/audit-log" download>Download Audit Log</a>
+              <a class="fw-audit-link" href="https://github.com/0xKernelEclipse/oraimo-sound-desktop/issues/new" target="_blank" rel="noopener noreferrer">Report Issue</a>
+            </div>
+          </div>
         </div>
         <button class="fw-upgrade-btn" id="fwUpgradeBtn" type="button">Upgrade</button>
         <button class="fw-cancel-btn" id="fwCancelBtn" type="button" hidden>Cancel Upgrade</button>
@@ -455,7 +467,7 @@
         <li>Selectable tray icon and a compact mini-player popup</li>
         <li>Desktop app update check, separate from firmware updates</li>
       </ul>
-      <a class="milestone-contribute" href="https://github.com/0xKernelEclipse/spacebuds" target="_blank" rel="noopener noreferrer">
+      <a class="milestone-contribute" href="https://github.com/0xKernelEclipse/oraimo-sound-desktop" target="_blank" rel="noopener noreferrer">
         <span>Contribute</span>
         <span class="milestone-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
@@ -471,6 +483,14 @@
       </div>
       <p class="studio-sub">Default theme is <b>Oraimo Legacy</b>. Select any theme to apply live and save.</p>
       <div class="theme-grid" id="themeGrid"></div>
+    </div>
+
+    <div class="studio-card">
+      <div class="studio-card-head">
+        <h3>App Icon</h3>
+      </div>
+      <p class="studio-sub">Choose the favicon and app emblem. Default is the official oraimo Sound icon.</p>
+      <div class="app-icon-grid" id="appIconGrid"></div>
     </div>
 
     <div class="studio-card">
@@ -517,7 +537,7 @@
         <li>Community gallery with browsing, submissions, ratings and moderation</li>
         <li>Import history with a diff preview and one-click undo</li>
       </ul>
-      <a class="milestone-contribute" href="https://github.com/0xKernelEclipse/spacebuds" target="_blank" rel="noopener noreferrer">
+      <a class="milestone-contribute" href="https://github.com/0xKernelEclipse/oraimo-sound-desktop" target="_blank" rel="noopener noreferrer">
         <span>Contribute</span>
         <span class="milestone-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
@@ -575,7 +595,7 @@
         <li>Custom EQ curves and icon choice in the profile editor</li>
         <li>Export and import profiles as JSON or share codes</li>
       </ul>
-      <a class="milestone-contribute" href="https://github.com/0xKernelEclipse/spacebuds" target="_blank" rel="noopener noreferrer">
+      <a class="milestone-contribute" href="https://github.com/0xKernelEclipse/oraimo-sound-desktop" target="_blank" rel="noopener noreferrer">
         <span>Contribute</span>
         <span class="milestone-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
@@ -660,7 +680,7 @@
         <li>Dry-run test that previews exactly what a rule would change</li>
         <li>Export/import rule sets and download the execution log as JSON</li>
       </ul>
-      <a class="milestone-contribute" href="https://github.com/0xKernelEclipse/spacebuds" target="_blank" rel="noopener noreferrer">
+      <a class="milestone-contribute" href="https://github.com/0xKernelEclipse/oraimo-sound-desktop" target="_blank" rel="noopener noreferrer">
         <span>Contribute</span>
         <span class="milestone-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
@@ -731,7 +751,7 @@
         <li>Automation macros with sequences, delays and readback assertions</li>
         <li>Redacted diagnostic bundle export (MAC, serial numbers and paths removed)</li>
       </ul>
-      <a class="milestone-contribute" href="https://github.com/0xKernelEclipse/spacebuds" target="_blank" rel="noopener noreferrer">
+      <a class="milestone-contribute" href="https://github.com/0xKernelEclipse/oraimo-sound-desktop" target="_blank" rel="noopener noreferrer">
         <span>Contribute</span>
         <span class="milestone-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
@@ -819,21 +839,54 @@
 
 <!-- ===================== firmware confirm ======================= -->
 <div class="dialog-backdrop" id="fwConfirmSheet" hidden>
-  <div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="fwConfirmTitle">
-    <h3 class="dialog-title" id="fwConfirmTitle">Confirm Firmware Upgrade</h3>
-    <div class="dialog-message dialog-message-left" id="fwConfirmBody">
-      <p style="margin:0 0 8px">Before starting, please verify:</p>
-      <ul style="margin:0 0 10px;padding-left:18px;line-height:1.5">
-        <li>Both earbuds are out of the case and near this computer.</li>
-        <li>Battery is strictly above <b>20%</b> on each earbud.</li>
-        <li>No music is playing and no call is active.</li>
-        <li>Do <b>not</b> close this app or turn off Bluetooth during the upgrade.</li>
-      </ul>
-      <p style="margin:0;color:#f5a623;font-size:12px">Note: Live desktop firmware flashing has not yet been tested on real hardware with a published cloud update.</p>
+  <div class="dialog-card fw-exp-dialog" role="alertdialog" aria-modal="true" aria-labelledby="fwConfirmTitle" aria-describedby="fwConfirmBody">
+    <div class="fw-exp-header">
+      <div class="fw-exp-title-row">
+        <h3 class="fw-exp-title" id="fwConfirmTitle">Update firmware</h3>
+        <span class="fw-exp-tag"><i aria-hidden="true"></i>Experimental</span>
+      </div>
+      <button class="fw-exp-close" id="closeFwUpgrade" type="button" aria-label="Close">×</button>
     </div>
-    <div class="dialog-actions">
-      <button class="dlg-btn dlg-cancel" id="cancelFwUpgrade" type="button">Cancel</button>
-      <button class="dlg-btn dlg-confirm" id="confirmFwUpgrade" type="button">Continue</button>
+
+    <div class="fw-exp-body" id="fwConfirmBody">
+      <p class="fw-exp-callout">
+        Live desktop flashing has not been tested on physical hardware. If interrupted, it can brick your earbuds. For guaranteed recovery, use the official <b>oraimo Sound</b> phone app.
+      </p>
+
+      <div class="fw-exp-section">
+        <div class="fw-exp-label">Safety checks enforced</div>
+        <ul class="fw-exp-checks">
+          <li>Protocol audited against <code>oraimo Sound V1.3.3</code> (JL RCSP &amp; BT AB Mate)</li>
+          <li>Dual-backup flash required; single-backup JieLi devices blocked</li>
+          <li>HTTPS <code>audio.oraimo.com</code> allowlist, <code>Content-Length</code> &amp; SHA-256 verified</li>
+          <li>Polling paused &amp; non-cancellable phase lock during write</li>
+        </ul>
+      </div>
+
+      <div class="fw-exp-section">
+        <div class="fw-exp-label">Before starting</div>
+        <ul class="fw-exp-pre">
+          <li>Keep both earbuds out of the case and near this computer, strictly above <b>20%</b> battery.</li>
+          <li>Stop music/calls and keep Bluetooth on until the update completes.</li>
+        </ul>
+      </div>
+
+      <label class="fw-exp-ack" for="fwAckCheck">
+        <input type="checkbox" id="fwAckCheck">
+        <span>I understand this is experimental and unverified on hardware, and I accept the risk.</span>
+      </label>
+
+      <p class="fw-exp-hint">
+        Debug log captures every TX/RX frame, check, and error (MACs &amp; home paths redacted) so you can attach it to a <a href="https://github.com/0xKernelEclipse/oraimo-sound-desktop/issues/new" target="_blank" rel="noopener noreferrer">GitHub issue</a> if anything fails.
+      </p>
+    </div>
+
+    <div class="fw-exp-footer">
+      <button class="fw-btn fw-btn-ghost" id="cancelFwUpgrade" type="button">Cancel</button>
+      <div class="fw-exp-footer-right">
+        <button class="fw-btn fw-btn-secondary" id="confirmFwUpgrade" type="button" disabled>Flash without log</button>
+        <button class="fw-btn fw-btn-primary" id="confirmFwUpgradeAudit" type="button" disabled>Flash with debug log</button>
+      </div>
     </div>
   </div>
 </div>
@@ -850,9 +903,9 @@
 </div>
 
 <script src="vendor/libpag.min.js"></script>
-<script src="icons-fallback.js?v=141"></script>
-<script src="icons.js?v=141"></script>
-<script src="app.js?v=141"></script>
-<script src="studio.js?v=141"></script>
+<script src="icons-fallback.js?v=145"></script>
+<script src="icons.js?v=145"></script>
+<script src="app.js?v=145"></script>
+<script src="studio.js?v=145"></script>
 </body>
 </html>

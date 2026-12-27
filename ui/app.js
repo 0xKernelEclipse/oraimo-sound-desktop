@@ -117,12 +117,20 @@ const els = {
   fwProgressBox: $("fwProgressBox"),
   fwProgressFill: $("fwProgressFill"),
   fwProgressMsg: $("fwProgressMsg"),
+  fwAuditRow: $("fwAuditRow"),
+  fwAuditBadge: $("fwAuditBadge"),
+  fwAuditDownloadBtn: $("fwAuditDownloadBtn"),
   fwUpgradeBtn: $("fwUpgradeBtn"),
   fwCancelBtn: $("fwCancelBtn"),
   fwRefreshBtn: $("fwRefreshBtn"),
   fwConfirmSheet: $("fwConfirmSheet"),
+  fwAckCheck: $("fwAckCheck"),
+  closeFwUpgrade: $("closeFwUpgrade"),
   cancelFwUpgrade: $("cancelFwUpgrade"),
   confirmFwUpgrade: $("confirmFwUpgrade"),
+  confirmFwUpgradeAudit: $("confirmFwUpgradeAudit"),
+  aboutVersion: $("aboutVersion"),
+  aboutCompat: $("aboutCompat"),
   resetEqBtn: $("resetEqBtn"),
   sheet: $("sheet"),
   closeSheet: $("closeSheet"),
@@ -1372,12 +1380,32 @@ function stopFirmwarePolling() {
   otaPollTimer = null;
 }
 
+function renderFirmwareAudit(st) {
+  if (!els.fwAuditRow || !st) return;
+  const hasAudit = Boolean(st.audit_enabled || st.audit_log_id);
+  els.fwAuditRow.hidden = !hasAudit;
+  if (!hasAudit) return;
+  const count = Number(st.audit_event_count || 0);
+  if (els.fwAuditBadge) {
+    const label = st.active ? "Recording Debug Audit" : "Debug Audit Saved";
+    els.fwAuditBadge.textContent = `${label}: ${count} event${count === 1 ? "" : "s"}`;
+  }
+  if (els.fwAuditDownloadBtn) {
+    const href = st.audit_download_url || (st.audit_log_id
+      ? `/api/firmware/audit-log?id=${encodeURIComponent(st.audit_log_id)}`
+      : "/api/firmware/audit-log");
+    els.fwAuditDownloadBtn.href = href;
+    if (st.audit_log_id) els.fwAuditDownloadBtn.setAttribute("download", st.audit_log_id);
+  }
+}
+
 function renderFirmwareProgress(st) {
   if (!st) return;
   if (els.fwProgressBox) els.fwProgressBox.hidden = false;
   if (els.fwProgressFill) els.fwProgressFill.style.width = `${st.progress || 0}%`;
   if (els.fwProgressMsg) els.fwProgressMsg.textContent = st.message || st.phase || "";
   if (els.fwCancelBtn) els.fwCancelBtn.hidden = !st.active || !st.cancel_allowed;
+  renderFirmwareAudit(st);
 }
 
 function startFirmwarePolling() {
@@ -1513,38 +1541,63 @@ function dataVersionClean(v) {
   return String(v || "").replace(/^v/i, "");
 }
 
+function syncFwConfirmButtons() {
+  const checked = Boolean(els.fwAckCheck && els.fwAckCheck.checked);
+  if (els.confirmFwUpgrade) els.confirmFwUpgrade.disabled = !checked;
+  if (els.confirmFwUpgradeAudit) els.confirmFwUpgradeAudit.disabled = !checked;
+}
+
 function requestFirmwareUpgrade() {
   if (!els.fwUpgradeBtn || els.fwUpgradeBtn.disabled) return;
   if (state.fwCheck && state.fwCheck.ota_safe === false) return;
   if (els.fwConfirmSheet) {
+    if (els.fwAckCheck) els.fwAckCheck.checked = false;
+    syncFwConfirmButtons();
     els.fwConfirmSheet.hidden = false;
+    const body = els.fwConfirmSheet.querySelector(".fw-exp-body");
+    if (body) body.scrollTop = 0;
+    if (els.cancelFwUpgrade) els.cancelFwUpgrade.focus({ preventScroll: true });
   } else {
-    startFirmwareUpgrade(true);
+    startFirmwareUpgrade(true, true);
   }
 }
 
-async function startFirmwareUpgrade(confirmed = false) {
+async function startFirmwareUpgrade(confirmed = false, debugAudit = false) {
   if (!els.fwUpgradeBtn || !confirmed) return;
   if (els.fwConfirmSheet) els.fwConfirmSheet.hidden = true;
   els.fwUpgradeBtn.disabled = true;
   if (els.fwCancelBtn) els.fwCancelBtn.hidden = true;
   if (els.fwProgressBox) els.fwProgressBox.hidden = false;
   if (els.fwProgressFill) els.fwProgressFill.style.width = "3%";
-  if (els.fwProgressMsg) els.fwProgressMsg.textContent = "Validating earbuds & downloading firmware...";
+  if (els.fwProgressMsg) {
+    els.fwProgressMsg.textContent = debugAudit
+      ? "Starting high-verbosity debug audit & validating earbuds..."
+      : "Validating earbuds & downloading firmware...";
+  }
+  if (els.fwAuditRow) els.fwAuditRow.hidden = !debugAudit;
   try {
     const startRes = await api("/api/firmware/update", {
       method: "POST",
-      body: JSON.stringify({ confirmed: true }),
+      body: JSON.stringify({ confirmed: true, debug_audit: Boolean(debugAudit) }),
     });
     if (els.fwCancelBtn) {
       els.fwCancelBtn.hidden = !startRes.cancel_allowed;
       els.fwCancelBtn.disabled = false;
     }
+    renderFirmwareAudit({ ...startRes, active: true });
     startFirmwarePolling();
   } catch (err) {
     els.fwUpgradeBtn.disabled = false;
     if (els.fwCancelBtn) els.fwCancelBtn.hidden = true;
     if (els.fwProgressMsg) els.fwProgressMsg.textContent = friendlyError(err.message);
+    if (debugAudit) {
+      try {
+        const st = await api("/api/firmware/progress");
+        renderFirmwareAudit(st);
+      } catch {
+        /* ignore */
+      }
+    }
   }
 }
 
@@ -2592,13 +2645,28 @@ if (els.fwCancelBtn) {
 if (els.cancelFwUpgrade) {
   els.cancelFwUpgrade.addEventListener("click", () => { els.fwConfirmSheet.hidden = true; });
 }
+if (els.closeFwUpgrade) {
+  els.closeFwUpgrade.addEventListener("click", () => { els.fwConfirmSheet.hidden = true; });
+}
 if (els.fwConfirmSheet) {
   els.fwConfirmSheet.addEventListener("click", (e) => {
     if (e.target === els.fwConfirmSheet) els.fwConfirmSheet.hidden = true;
   });
 }
+if (els.fwAckCheck) {
+  els.fwAckCheck.addEventListener("change", syncFwConfirmButtons);
+}
 if (els.confirmFwUpgrade) {
-  els.confirmFwUpgrade.addEventListener("click", () => startFirmwareUpgrade(true));
+  els.confirmFwUpgrade.addEventListener("click", () => {
+    if (els.fwAckCheck && !els.fwAckCheck.checked) return;
+    startFirmwareUpgrade(true, false);
+  });
+}
+if (els.confirmFwUpgradeAudit) {
+  els.confirmFwUpgradeAudit.addEventListener("click", () => {
+    if (els.fwAckCheck && !els.fwAckCheck.checked) return;
+    startFirmwareUpgrade(true, true);
+  });
 }
 
 if (els.dualSwitch) {
@@ -2945,12 +3013,28 @@ function initStep(label, fn) {
   }
 }
 
+async function loadAppVersion() {
+  try {
+    const info = await api("/api/version");
+    if (info && info.version && els.aboutVersion) {
+      const ch = info.channel ? ` (${info.channel[0].toUpperCase()}${info.channel.slice(1)})` : "";
+      els.aboutVersion.textContent = `OSD v${info.version}${ch}`;
+    }
+    if (info && info.apk_compat_version && els.aboutCompat) {
+      els.aboutCompat.textContent = `Protocol compatibility: oraimo sound V${info.apk_compat_version}`;
+    }
+  } catch {
+    /* keep static fallback text */
+  }
+}
+
 window.navigate = navigate;
 initStep("image resilience", installImageResilience);
 initStep("icons", hydrateIcons);
 initStep("variant assets", applyVariantAssets);
 initStep("language", () => applyLanguage(state.savedLang));
 initStep("sliders", buildSliders);
+initStep("version", loadAppVersion);
 initStep("route", () => activate(routeFromHash()));
 pollTimer = setInterval(() => initStep("poll", refreshState), 2500);
 window.addEventListener("beforeunload", () => clearInterval(pollTimer));

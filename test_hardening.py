@@ -3133,7 +3133,7 @@ class UiStaticInvariantTests(unittest.TestCase):
                 self.assertTrue(all(len(need) >= 18 for need in card["needs"]), card["needs"])
                 anchor = card["anchor"]
                 self.assertIsNotNone(anchor)
-                self.assertEqual(anchor["href"], "https://github.com/0xKernelEclipse/spacebuds")
+                self.assertEqual(anchor["href"], "https://github.com/0xKernelEclipse/oraimo-sound-desktop")
                 self.assertEqual(anchor["target"], "_blank")
                 rel = (anchor["rel"] or "").split()
                 self.assertIn("noopener", rel)
@@ -4534,7 +4534,7 @@ class CliEntryPointTests(_CliServerCase):
     def test_usage_errors_exit_codes_and_no_requests(self):
         checks = [
             ((), 0, None, "usage: oraimo-cli"),
-            (("--version",), 0, None, "oraimo-cli 1.0.0"),
+            (("--version",), 0, None, f"oraimo-cli {cli.VERSION}"),
             (("--url",), 2, "--url needs a value", None),
             (("--timeout",), 2, "--timeout needs a value", None),
             (("--url", self.url, "--timeout", "abc", "status"), 1, "--timeout must be a number", None),
@@ -4661,6 +4661,138 @@ class CliRealServerBoundaryTests(_TempStores):
         self.assertTrue(changed["settings"]["hooks_enabled"])
         self.assertEqual(changed["settings"]["poll_interval_ms"], 6000)
         self.assertEqual(self.fake.settings.get()["poll_interval_ms"], 6000)
+
+
+class SemVerAndBetaClassifierTests(unittest.TestCase):
+    def test_semver_preserves_trailing_zeros_and_rejects_invalid(self):
+        import version
+
+        self.assertEqual(version.parse_semver("1.2.340"), (1, 2, 340))
+        self.assertEqual(version.parse_semver("1.2.34"), (1, 2, 34))
+        self.assertNotEqual(version.parse_semver("1.2.340"), version.parse_semver("1.2.34"))
+        self.assertEqual(version.compare_semver("1.2.34", "1.2.340"), -1)
+        self.assertEqual(version.validate_semver("1.2.340"), "1.2.340")
+        self.assertEqual(version.release_tag("1.2.340"), "v1.2.340")
+        self.assertEqual(version.minor_line("1.2.340"), "1.2.x")
+        for bad in ("v1.0.0", "1.0", "1.0.0.0", "01.0.0", "1.0.0-beta", "", None):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    version.parse_semver(bad)  # type: ignore[arg-type]
+
+    def test_version_consistency_check_passes_and_beta_classifier_set(self):
+        import importlib.util
+        import version
+
+        script_path = pathlib.Path(server.__file__).resolve().parent / "scripts" / "check_version.py"
+        spec = importlib.util.spec_from_file_location("check_version", script_path)
+        assert spec and spec.loader
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.assertEqual(mod.check_repo(), [])
+        self.assertEqual(mod.check_repo(tag=version.release_tag()), [])
+        self.assertNotEqual(mod.check_repo(tag="v9.9.9"), [])
+        pyproject = (pathlib.Path(server.__file__).resolve().parent / "pyproject.toml").read_text(encoding="utf-8")
+        self.assertIn("Development Status :: 4 - Beta", pyproject)
+        self.assertNotIn("Development Status :: 5 - Production/Stable", pyproject)
+
+
+class OtaAuditAndExperimentalModalTests(unittest.TestCase):
+    def test_audit_logger_records_redacts_and_captures_frames(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            audit_dir = pathlib.Path(tmp) / "audit"
+            logger = ota.OtaAuditLogger(
+                ota_tn="323P",
+                chip="JL",
+                device_type=3231,
+                form_factor="in_ear",
+                current_version="1.0.0",
+                verbose=True,
+                audit_dir=audit_dir,
+            )
+            try:
+                logger.attach_packet_log()
+                logger.record("preflight_test", {"bt_mac": "08:E4:DF:11:79:DA", "path": str(pathlib.Path.home() / "x")})
+                studio.PACKET_LOG.record("JL", "TX", 0x03, b"\xFF\xFF\xFF\xFF\x00", flags=0xC0, note="test")
+                studio.PACKET_LOG.record("JL", "TX", 0xE5, bytes(range(128)), flags=0xC0, note="bulk_block")
+            finally:
+                logger.finish({"phase": "done", "error": None})
+
+            data = json.loads(logger.path.read_text(encoding="utf-8"))
+            self.assertEqual(data["mode"], "high_verbosity")
+            self.assertEqual(data["app"]["version"], ota.APP_VERSION)
+            self.assertGreaterEqual(data["event_count"], 3)
+            raw = logger.path.read_text(encoding="utf-8")
+            self.assertNotIn("08:E4:DF:11:79:DA", raw)
+            self.assertIn("08:E4:DF:XX:XX:XX", raw)
+            frame_ops = [ev["data"]["opcode"] for ev in data["events"] if ev["kind"] == "frame"]
+            self.assertIn("0x03", frame_ops)
+            self.assertIn("0xE5", frame_ops)
+            bulk = next(ev["data"] for ev in data["events"] if ev["kind"] == "frame" and ev["data"]["opcode"] == "0xE5")
+            self.assertIn("bytes omitted", bulk["hex"])
+
+    def test_audit_path_traversal_rejected_and_http_download_works(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            audit_dir = pathlib.Path(tmp) / "audit"
+            with mock.patch.object(ota, "OTA_AUDIT_DIR", audit_dir):
+                mgr = ota.OtaJobManager()
+                for bad in ("../server.py", "ota_audit_../../x.json", "foo/bar.json", "bad.json"):
+                    self.assertIsNone(ota._safe_audit_path(bad))
+                    self.assertIsNone(mgr.get_audit_log_bytes(bad))
+
+                logger = ota.OtaAuditLogger(
+                    ota_tn="323P",
+                    chip="JL",
+                    device_type=3231,
+                    form_factor="in_ear",
+                    current_version="1.0.0",
+                    verbose=True,
+                    audit_dir=audit_dir,
+                )
+                logger.record("check", {"ok": True})
+                logger.finish({"phase": "error", "error": "simulated"})
+                with mgr._lock:
+                    mgr._status["audit_log_id"] = logger.log_id
+
+                fake = _CliRealController(pathlib.Path(tmp))
+                fake.ota = mgr
+
+                class QuietHandler(server.Handler):
+                    def log_message(self, fmt, *args):
+                        pass
+
+                QuietHandler.controller = fake  # type: ignore[attr-defined]
+                httpd = ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler)
+                thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+                thread.start()
+                try:
+                    import urllib.request
+                    port = httpd.server_address[1]
+                    with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/version") as r:
+                        ver = json.loads(r.read().decode("utf-8"))
+                        self.assertEqual(ver["version"], ota.APP_VERSION)
+                        self.assertEqual(ver["channel"], "beta")
+                    with urllib.request.urlopen(
+                        f"http://127.0.0.1:{port}/api/firmware/audit-log?id={logger.log_id}"
+                    ) as r:
+                        self.assertEqual(r.status, 200)
+                        self.assertIn("attachment; filename=", r.headers.get("Content-Disposition", ""))
+                        self.assertEqual(r.headers.get("X-Content-Type-Options"), "nosniff")
+                        downloaded = json.loads(r.read().decode("utf-8"))
+                        self.assertEqual(downloaded["log_id"], logger.log_id)
+                finally:
+                    httpd.shutdown()
+                    httpd.server_close()
+                    thread.join(timeout=5)
+
+    def test_experimental_fw_modal_requires_ack_and_offers_audit_button(self):
+        html = (pathlib.Path(server.__file__).resolve().parent / "ui" / "index.html").read_text(encoding="utf-8")
+        app_js = (pathlib.Path(server.__file__).resolve().parent / "ui" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("experimental", html.lower())
+        self.assertIn('id="fwAckCheck"', html)
+        self.assertIn('id="confirmFwUpgradeAudit" type="button" disabled', html)
+        self.assertIn('id="confirmFwUpgrade" type="button" disabled', html)
+        self.assertIn('id="fwAuditDownloadBtn"', html)
+        self.assertIn("debug_audit: Boolean(debugAudit)", app_js)
 
 
 if __name__ == "__main__":
