@@ -1,0 +1,134 @@
+lock-version = "1.0"
+created-by = "pip"
+
+[[packages]]
+name = "bleak"
+version = "3.0.2"
+
+[[packages.wheels]]
+name = "bleak-3.0.2-py3-none-any.whl"
+url = "https://files.pythonhosted.org/packages/26/54/05aceb9cd80073805b3ed8522e3196e8cb22f70e741873fa51406c31f4e7/bleak-3.0.2-py3-none-any.whl"
+
+[packages.wheels.hashes]
+sha256 = "39092feb9e83f1df5ad2f88e837723c7211c982ce9e9cda6235104bc2ebe0d0d"
+
+[[packages]]
+name = "pyserial"
+version = "3.5"
+
+[[packages.wheels]]
+name = "pyserial-3.5-py2.py3-none-any.whl"
+url = "https://files.pythonhosted.org/packages/07/bc/587a445451b253b285629263eb51c2d8e9bcea4fc97826266d186f96f558/pyserial-3.5-py2.py3-none-any.whl"
+
+[packages.wheels.hashes]
+sha256 = "c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0"
+
+[[packages]]
+name = "typing-extensions"
+version = "4.16.0"
+
+[[packages.wheels]]
+name = "typing_extensions-4.16.0-py3-none-any.whl"
+url = "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl"
+
+[packages.wheels.hashes]
+sha256 = "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+
+[[packages]]
+name = "winrt-runtime"
+version = "3.2.1"
+
+[[packages.wheels]]
+name = "winrt_runtime-3.2.1-cp312-cp312-win_amd64.whl"
+url = "https://files.pythonhosted.org/packages/ca/a1/1d7248d5c62ccbea5f3e0da64ca4529ce99c639c3be2485b6ed709f5c740/winrt_runtime-3.2.1-cp312-cp312-win_amd64.whl"
+
+[packages.wheels.hashes]
+sha256 = "06510db215d4f0dc45c00fbb1251c6544e91742a0ad928011db33b30677e1576"
+
+[[packages]]
+name = "winrt-windows-devices-bluetooth"
+version = "3.2.1"
+
+[[packages.wheels]]
+name = "winrt_windows_devices_bluetooth-3.2.1-cp312-cp312-win_amd64.whl"
+url = "https://files.pythonhosted.org/packages/e7/78/bfee1f0c8d188c561c5b946ab21f6a0037e60dea110e80b1d6a1d529639f/winrt_windows_devices_bluetooth-3.2.1-cp312-cp312-win_amd64.whl"
+
+[packages.wheels.hashes]
+sha256 = "9b6702c462b216c91e32388023a74d0f87210cef6fd5d93b7191e9427ce2faca"
+
+[[packages]]
+name = "winrt-windows-devices-bluetooth-advertisement"
+version = "3.2.1"
+
+[[packages.wheels]]
+name = "winrt_windows_devices_bluetooth_advertisement-3.2.1-cp312-cp312-win_amd64.whl"
+url = "https://files.pythonhosted.org/packages/26/48/074779081841f6eba4987930c4e7adcec38a5985b7dffd9fecc41f39a89c/winrt_windows_devices_bluetooth_advertisement-3.2.1-cp312-cp312-win_amd64.whl"
+
+[packages.wheels.hashes]
+sha256 = "e6c66e7d4f4ca86d2c801d30efd2b9673247b59a2b4c365d9e11650303d68d89"
+
+[[packages]]
+name = "winrt-windows-devices-bluetooth-genericattributeprofile"
+version = "3.2.1"
+
+[[packages.wheels]]
+name = "winrt_windows_devices_bluetooth_genericattributeprofile-3.2.1-cp312-cp312-win_amd64.whl"
+url = "https://files.pythonhosted.org/packages/7a/d9/a9dcc15322d2f5c7dfd491bd7ab121e36437caf78ebfa92bc0dd0546e2ca/winrt_windows_devices_bluetooth_genericattributeprofile-3.2.1-cp312-cp312-win_amd64.whl"
+
+[packages.wheels.hashes]
+sha256 = "db05de95cd1b24a51abb69cb936a8b17e9214e015757d0b37e3a5e207ddceb3d"
+
+[[packages]]
+name = "winrt-windows-devices-enumeration"
+version = "3.2.1"
+
+[[packages.wheels]]
+name = "winrt_windows_devices_enumeration-3.2.1-cp312-cp312-win_amd64.whl"
+url = "https://files.pythonhosted.org/packages/00/f4/a9ede5f3f0d86abfc7590726cf711133d97419b49ced372fca532e4f0696/winrt_windows_devices_enumeration-3.2.1-cp312-cp312-win_amd64.whl"
+
+[packages.wheels.hashes]
+sha256 = "a73bc88d7f510af454f2b392985501c96f39b89fd987140708ccaec1588ceebc"
+
+[[packages]]
+name = "winrt-windows-devices-radios"
+version = "3.2.1"
+
+[[packages.wheels]]
+name = "winrt_windows_devices_radios-3.2.1-cp312-cp312-win_amd64.whl"
+url = "https://files.pythonhosted.org/packages/37/8e/91464854dfc9e0be9ce8dcbe2bd6a67c19b68ab91584fc5de0f4f13e78f8/winrt_windows_devices_radios-3.2.1-cp312-cp312-win_amd64.whl"
+
+[packages.wheels.hashes]
+sha256 = "a116e552a3f38607b9be558fb2e7de9b4450d1f9080069944d74d80cdda1873e"
+
+[[packages]]
+name = "winrt-windows-foundation"
+version = "3.2.1"
+
+[[packages.wheels]]
+name = "winrt_windows_foundation-3.2.1-cp312-cp312-win_amd64.whl"
+url = "https://files.pythonhosted.org/packages/9b/5e/b5059e4ece095351c496c9499783130c302d25e353c18031d5231b1b3b3c/winrt_windows_foundation-3.2.1-cp312-cp312-win_amd64.whl"
+
+[packages.wheels.hashes]
+sha256 = "45550c5b6c2125cde495c409633e6b1ea5aa1677724e3b95eb8140bfccbe30c9"
+
+[[packages]]
+name = "winrt-windows-foundation-collections"
+version = "3.2.1"
+
+[[packages.wheels]]
+name = "winrt_windows_foundation_collections-3.2.1-cp312-cp312-win_amd64.whl"
+url = "https://files.pythonhosted.org/packages/37/94/5b888713e472746635a382e523513ab1b8200af55c5b56bc70e1e4369115/winrt_windows_foundation_collections-3.2.1-cp312-cp312-win_amd64.whl"
+
+[packages.wheels.hashes]
+sha256 = "550dfb8c82fe74d9e0728a2a16a9175cc9e34ca2b8ef758d69b2a398894b698b"
+
+[[packages]]
+name = "winrt-windows-storage-streams"
+version = "3.2.1"
+
+[[packages.wheels]]
+name = "winrt_windows_storage_streams-3.2.1-cp312-cp312-win_amd64.whl"
+url = "https://files.pythonhosted.org/packages/c6/2f/cc36f475f8af293f40e2c2a5d6c2e75a189c2c2d4d01ecb3551578518c79/winrt_windows_storage_streams-3.2.1-cp312-cp312-win_amd64.whl"
+
+[packages.wheels.hashes]
+sha256 = "e4508ee135af53e4fc142876abbf4bc7c2a95edfc7d19f52b291a8499cacd6dc"

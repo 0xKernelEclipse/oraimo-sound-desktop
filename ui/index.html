@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>oraimo sound</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css?v=141">
+</head>
+<body>
+<div class="glow" id="glow" aria-hidden="true"></div>
+
+<header class="topbar" id="topbar">
+  <button class="backbtn" id="backBtn" type="button" aria-label="Back" data-icon="back"></button>
+  <span class="topbar-title" id="topTitle">oraimo sound</span>
+  <button class="textbtn" id="saveEq" type="button" hidden>Save</button>
+  <button class="pill-save" id="saveLang" type="button" hidden disabled>Save</button>
+  <span class="dot" id="connDot" data-state="off" hidden aria-hidden="true"></span>
+</header>
+
+<main id="main">
+  <!-- ====================== devices tab ========================= -->
+  <section class="screen" id="screen-devices">
+    <div class="section-caption" data-i18n="my_device">My Device(s)</div>
+    <div class="device-list" id="devicesTabList"></div>
+    <button class="add-device-btn" id="addDeviceBtn" type="button">
+      <span class="add-ico" data-icon="add"></span>
+      <span data-i18n="add_device">Add Device</span>
+    </button>
+    <p class="status" id="devicesStatus" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- ========================= me tab =========================== -->
+  <section class="screen" id="screen-me" hidden>
+    <div class="me-card">
+      <div class="me-head" data-i18n="settings">Settings</div>
+      <button class="me-row" id="meMyDevices" type="button">
+        <span class="me-ico-wrap" data-icon="me-devices"></span>
+        <span data-i18n="my_device">My Device(s)</span>
+        <span class="me-arrow" data-icon="right-arrow"></span>
+      </button>
+      <button class="me-row" id="meForcedUpgrade" type="button">
+        <span class="me-ico-wrap" data-icon="me-devices"></span>
+        <span data-i18n="forced_upgrade">Forced upgrade</span>
+        <span class="me-arrow" data-icon="right-arrow"></span>
+      </button>
+      <button class="me-row" id="meLanguage" type="button">
+        <span class="me-ico-wrap" data-icon="me-language"></span>
+        <span data-i18n="language">Language</span>
+        <span class="me-arrow" data-icon="right-arrow"></span>
+      </button>
+      <button class="me-row" id="meProfiles" type="button">
+        <span class="me-ico-wrap" data-icon="me-devices"></span>
+        <span>Smart Profiles</span>
+        <span class="me-arrow" data-icon="right-arrow"></span>
+      </button>
+      <button class="me-row" id="meHooks" type="button">
+        <span class="me-ico-wrap" data-icon="me-devices"></span>
+        <span>Hooks &amp; Events</span>
+        <span class="me-arrow" data-icon="right-arrow"></span>
+      </button>
+      <button class="me-row" id="meThemes" type="button">
+        <span class="me-ico-wrap" data-icon="me-language"></span>
+        <span>Themes &amp; Community</span>
+        <span class="me-arrow" data-icon="right-arrow"></span>
+      </button>
+      <button class="me-row" id="meSettings" type="button">
+        <span class="me-ico-wrap" data-icon="me-about"></span>
+        <span>Desktop Settings</span>
+        <span class="me-arrow" data-icon="right-arrow"></span>
+      </button>
+      <button class="me-row" id="meDev" type="button">
+        <span class="me-ico-wrap" data-icon="me-statement"></span>
+        <span>Developer Mode</span>
+        <span class="me-arrow" data-icon="right-arrow"></span>
+      </button>
+      <button class="me-row" id="meAbout" type="button">
+        <span class="me-ico-wrap" data-icon="me-about"></span>
+        <span data-i18n="about">About oraimo sound</span>
+        <span class="me-arrow" data-icon="right-arrow"></span>
+      </button>
+      <button class="me-row" id="meStatement" type="button">
+        <span class="me-ico-wrap" data-icon="me-statement"></span>
+        <span data-i18n="statement">Statement</span>
+        <span class="me-arrow" data-icon="right-arrow"></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ======================= my device(s) ======================= -->
+  <section class="screen" id="screen-my-devices" hidden>
+    <div class="device-list my-devices-list" id="myDevicesList"></div>
+    <p class="status" id="myDevicesStatus" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- ====================== search and pair ===================== -->
+  <section class="screen" id="screen-search" hidden>
+    <div class="search-head">
+      <span class="search-spinner" id="searchSpinner" data-icon="spinner"></span>
+      <span class="search-status" id="searchStatus">Searching...</span>
+    </div>
+    <div class="search-hints">
+      <p>1. Please ensure your audio device is powered on and remains near your Bluetooth device. Note: To activate the TWS mode, leave the charging case open.</p>
+      <p>2. Select your audio device and tap to continue.</p>
+    </div>
+    <div class="search-results" id="searchResults" hidden></div>
+    <button class="research-btn" id="reSearchBtn" type="button" hidden>Re-Search</button>
+  </section>
+
+  <!-- ======================== language ========================== -->
+  <section class="screen" id="screen-language" hidden>
+    <div class="lang-list" id="langList" role="radiogroup" aria-label="Language"></div>
+  </section>
+
+  <!-- ==================== about oraimo sound ==================== -->
+  <section class="screen screen-about" id="screen-about" hidden>
+    <div class="about-top">
+      <span class="about-logo" data-icon="about-logo"></span>
+      <div class="about-name">oraimo sound</div>
+      <div class="about-version">version V1.3.3</div>
+    </div>
+    <div class="about-bottom">
+      <div class="about-copy">To learn more, please visit our website</div>
+      <a class="about-web" href="https://www.oraimo.com" target="_blank" rel="noopener">oraimo.com</a>
+    </div>
+  </section>
+
+  <!-- ======================== statement ========================= -->
+  <section class="screen" id="screen-statement" hidden>
+    <div class="stmt-list">
+      <button class="stmt-card" id="stmtTerms" type="button">
+        <span>oraimo sound Terms of Use</span>
+        <span class="stmt-arrow" data-icon="right-arrow"></span>
+      </button>
+      <button class="stmt-card" id="stmtPrivacy" type="button">
+        <span>oraimo sound Privacy Policy</span>
+        <span class="stmt-arrow" data-icon="right-arrow"></span>
+      </button>
+      <button class="stmt-card" id="stmtWithdraw" type="button">
+        <span>Withdraw Consent</span>
+        <span class="stmt-arrow" data-icon="right-arrow"></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ========================= device home ====================== -->
+  <section class="screen" id="screen-home" hidden>
+    <div class="hero">
+      <div class="case" id="heroCase" data-open="0">
+        <img class="case-bg" src="assets/ic_device_details_bg.png" alt="" aria-hidden="true">
+        <div class="case-btn" id="headset" role="button" tabindex="0" aria-label="Product Image">
+          <canvas class="case-pag" id="heroPag" width="520" height="520" aria-hidden="true" hidden></canvas>
+          <div class="case-buds" id="heroBudsWrap" aria-hidden="true">
+            <img class="case-bud left blur-up" id="heroBudLeft" data-blur="loading" src="assets/products/ic_ear_control_323p_black_left.png" data-fallback="assets/products/ic_device_323p_black_close.png" alt="">
+            <img class="case-bud right blur-up" id="heroBudRight" data-blur="loading" src="assets/products/ic_ear_control_323p_black_right.png" data-fallback="assets/products/ic_device_323p_black_close.png" alt="">
+          </div>
+          <img class="case-img blur-up" id="heroCaseImg" data-blur="loading" src="assets/products/ic_device_323p_black_close.png" data-fallback="assets/products/ic_device_323p_black_close.png" alt="oraimo SpaceBuds Neo+">
+        </div>
+      </div>
+
+      <h1 class="name">oraimo SpaceBuds Neo+</h1>
+
+      <div class="battery">
+        <div class="cell" id="cellLeft">
+          <span class="ear" id="earLeftIcon" aria-label="Left"></span>
+          <div class="meta">
+            <span class="ble" id="bleLeft" aria-hidden="true"></span>
+            <div class="lvlrow">
+              <span class="lvl" id="lvlLeft" hidden aria-hidden="true"></span>
+              <b id="battLeft">-</b>
+            </div>
+          </div>
+        </div>
+        <div class="cell" id="cellRight">
+          <span class="ear" id="earRightIcon" aria-label="Right"></span>
+          <div class="meta">
+            <span class="ble" id="bleRight" aria-hidden="true"></span>
+            <div class="lvlrow">
+              <span class="lvl" id="lvlRight" hidden aria-hidden="true"></span>
+              <b id="battRight">-</b>
+            </div>
+          </div>
+        </div>
+        <div class="cell" id="cellCase">
+          <span class="ear wide" id="earCaseIcon" aria-label="Case"></span>
+          <div class="meta case-meta">
+            <div class="lvlrow">
+              <span class="lvl" id="lvlCase" hidden aria-hidden="true"></span>
+              <b id="battCase">-</b>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="card" id="ancCard">
+      <h2 class="card-title" data-i18n="noise_control_mode">Noise Control Mode</h2>
+
+      <div class="modes" role="group" aria-label="Noise control mode">
+        <button class="mode" type="button" data-mode="1" data-icon="noise-1" aria-pressed="false" aria-label="Noise Cancellation"></button>
+        <button class="mode" type="button" data-mode="0" data-icon="noise-0" aria-pressed="false" aria-label="Noise Cancellation Off"></button>
+        <button class="mode" type="button" data-mode="2" data-icon="noise-2" aria-pressed="false" aria-label="Transparency"></button>
+      </div>
+
+      <p class="mode-label" id="modeLabel">Reading device…</p>
+    </section>
+
+    <section class="card card-list" id="soundCard">
+      <h2 class="card-title" data-i18n="sound_control">Sound Control</h2>
+      <button class="navrow" id="toEq" type="button">
+        <span data-i18n="equalizer">Equalizer</span>
+        <span class="navrow-arrow" data-icon="right-arrow" aria-hidden="true"></span>
+      </button>
+      <div class="navrow static" id="spaceRow">
+        <span data-i18n="spatial_sound">Sound360 Spatial Audio</span>
+        <button class="switch" id="spaceSwitch" type="button" role="switch"
+                aria-checked="false" aria-label="Sound360 Spatial Audio"></button>
+      </div>
+    </section>
+
+    <section class="card card-list" id="keysCard">
+      <h2 class="card-title" data-i18n="earbud_control">Earbud Control</h2>
+      <button class="navrow last" id="toKeys" type="button">
+        <span data-i18n="earbud_touch_control">Earbud Touch Control</span>
+        <span class="navrow-arrow" data-icon="right-arrow" aria-hidden="true"></span>
+      </button>
+    </section>
+
+    <section class="card card-list" id="moreCard">
+      <h2 class="card-title" data-i18n="more">More</h2>
+      <div class="navrow static" id="gameRow">
+        <span data-i18n="game_mode">Game Mode</span>
+        <button class="switch" id="gameSwitch" type="button" role="switch"
+                aria-checked="false" aria-label="Game Mode"></button>
+      </div>
+      <div class="navrow static" id="dualRow" hidden>
+        <span>Dual Device Connection</span>
+        <button class="switch" id="dualSwitch" type="button" role="switch"
+                aria-checked="false" aria-label="Dual Device Connection"></button>
+      </div>
+      <button class="navrow" id="findRow" type="button" hidden>
+        <span>Find My Earbuds</span>
+        <span class="row-value" id="findState">Off</span>
+        <span class="navrow-arrow" data-icon="right-arrow" aria-hidden="true"></span>
+      </button>
+      <button class="navrow" id="renameRow" type="button" hidden>
+        <span>Bluetooth Name</span>
+        <span class="row-value" id="btNameValue">—</span>
+        <span class="navrow-arrow" data-icon="right-arrow" aria-hidden="true"></span>
+      </button>
+      <button class="navrow" id="toFirmware" type="button">
+        <span data-i18n="firmware_update">Firmware Update</span>
+        <span class="fw-dot" id="fwDot" hidden></span>
+        <span class="row-value" id="fwValue">—</span>
+        <span class="navrow-arrow" data-icon="right-arrow" aria-hidden="true"></span>
+      </button>
+      <button class="navrow" id="toGuide" type="button">
+        <span data-i18n="quick_start_guide">Quick Start Guide</span>
+        <span class="navrow-arrow" data-icon="right-arrow" aria-hidden="true"></span>
+      </button>
+      <button class="navrow last" id="toDevice" type="button">
+        <span data-i18n="device_info">Device Info</span>
+        <span class="navrow-arrow" data-icon="right-arrow" aria-hidden="true"></span>
+      </button>
+    </section>
+
+    <button class="unbind" id="unbind" type="button" data-i18n="unbind_device">Unbind the Device</button>
+
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- ========================= equalizer ========================== -->
+  <section class="screen" id="screen-eq" hidden>
+    <div class="chart">
+      <svg class="chart-svg" id="eqChart" viewBox="0 0 360 250"
+           role="img" aria-label="Equalizer curve"></svg>
+    </div>
+
+    <div class="eq-grid" id="eqGrid" role="group" aria-label="Equalizer presets"></div>
+
+    <section class="eq-exclusive-section" id="eqExclusiveSection" hidden>
+      <h3 class="eq-section-title">Exclusive</h3>
+      <div class="banner eq-exclusive-banner" id="exclusiveBanner" data-active="false">
+        <img class="banner-art blur-up" data-blur="loading"
+             src="assets/products/ic_device_300_gray.png"
+             data-fallback="assets/products/ic_device_300_mjl_gray.png"
+             alt="oraimo SpaceBox (300)">
+        <div class="banner-text">
+          <span class="banner-tag">Exclusive to oraimo SpaceBox (300)</span>
+          <strong>SpaceBox Exclusive EQ</strong>
+          <em>Only available on oraimo SpaceBox (300)</em>
+        </div>
+        <span class="banner-badge" id="exclusiveBadge">Exclusive</span>
+      </div>
+      <div class="eq-grid eq-exclusive-grid" id="eqExclusiveGrid" role="group"
+           aria-label="Exclusive equalizer presets"></div>
+    </section>
+
+    <div class="eq-hidden-section" id="eqHiddenSection">
+      <h3 class="eq-section-title">Hidden</h3>
+      <button class="banner" id="premiumBanner" type="button" aria-pressed="false"
+              aria-label="Premiere Signature Sound Tuned by Tahsan">
+        <img class="banner-art" src="assets/ic_330s_tashan_premium_eq.png" alt="Tuned by Tahsan">
+        <div class="banner-text">
+          <span class="banner-tag">Premiere Signature Sound</span>
+          <strong id="premiumTitle">Tuned by Tahsan</strong>
+          <em>Hidden signature curve</em>
+        </div>
+        <span class="banner-badge" id="premiumBadge">Apply</span>
+      </button>
+    </div>
+
+    <p class="status" id="eqStatus" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- ======================== edit equalizer ====================== -->
+  <section class="screen" id="screen-edit" hidden>
+    <div class="chart chart-edit">
+      <svg class="chart-svg" id="editChart" viewBox="0 0 360 220"
+           role="img" aria-label="Custom equalizer curve"></svg>
+      <div class="vsliders" id="editSliders"></div>
+    </div>
+    <div class="edit-tip-row">
+      <p class="tips"><b>Tip:</b> Drag, scroll wheel, or use ↑/↓ keys to tune · double-click a band to reset</p>
+      <button class="edit-reset-btn" id="resetEqBtn" type="button">Reset 0 dB</button>
+    </div>
+    <p class="status" id="editStatus" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- ========================== touch ============================= -->
+  <section class="screen" id="screen-keys" hidden>
+    <div class="ear-hero">
+      <img id="earImage" class="blur-up" data-blur="loading" src="assets/products/ic_ear_control_323p_black_left.png" data-fallback="assets/products/ic_device_323p_black_close.png" alt="">
+    </div>
+    <div class="ear-tabs" role="tablist" aria-label="Earbud">
+      <button class="ear-tab" id="tabLeft" type="button" role="tab" aria-selected="true">Left</button>
+      <button class="ear-tab" id="tabRight" type="button" role="tab" aria-selected="false">Right</button>
+    </div>
+    <div class="key-card">
+      <button class="key-picker" id="keyPicker" type="button">
+        <span class="picker-text">
+          <b id="keyMode">None</b>
+          <em>Tap to choose a different control mode</em>
+        </span>
+        <span class="picker-arrow" data-icon="down-arrow"></span>
+      </button>
+      <div id="keyRows"></div>
+    </div>
+    <p class="status" id="keyStatus" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- ======================= firmware update ====================== -->
+  <section class="screen screen-firmware" id="screen-firmware" hidden>
+    <div class="fw-check">
+      <img class="fw-headset blur-up" id="fwHeadset" data-blur="loading" src="assets/products/ic_device_323p_black_close.png" data-fallback="assets/products/ic_device_323p_black_close.png" alt="oraimo SpaceBuds Neo+">
+      <div class="fw-current" id="fwCurrent">Current firmware version —</div>
+      <span class="fw-loading" id="fwLoading" data-icon="spinner"></span>
+      <div class="fw-no-update" id="fwNoUpdate" hidden>No available update</div>
+      <div class="fw-cloud-note" id="fwCloudNote" hidden></div>
+      <div class="fw-safety-note" id="fwSafetyNote" hidden></div>
+      <div class="fw-upgrade-card" id="fwUpgradeCard" hidden>
+        <div class="fw-new-ver" id="fwNewVer">New version —</div>
+        <pre class="fw-release-notes" id="fwReleaseNotes"></pre>
+        <div class="fw-progress-box" id="fwProgressBox" hidden>
+          <div class="fw-progress-bar"><span id="fwProgressFill" style="width:0%"></span></div>
+          <div class="fw-progress-msg" id="fwProgressMsg">Preparing...</div>
+        </div>
+        <button class="fw-upgrade-btn" id="fwUpgradeBtn" type="button">Upgrade</button>
+        <button class="fw-cancel-btn" id="fwCancelBtn" type="button" hidden>Cancel Upgrade</button>
+      </div>
+      <button class="fw-refresh-btn" id="fwRefreshBtn" type="button">Check Again</button>
+    </div>
+  </section>
+
+  <!-- ======================= product image ======================== -->
+  <section class="screen screen-product" id="screen-product" hidden>
+    <div class="product-stage">
+      <button class="product-nav-btn prev" id="productPrev" type="button" aria-label="Previous color variant" data-icon="back" hidden></button>
+      <div class="product-pager" id="productPager">
+        <div class="product-track" id="productTrack">
+          <div class="product-slide">
+            <img class="product-photo blur-up" id="productPhoto" data-blur="loading" src="assets/products/ic_device_323p_black_close.png" data-fallback="assets/products/ic_device_323p_black_close.png" alt="oraimo SpaceBuds Neo+">
+          </div>
+        </div>
+      </div>
+      <button class="product-nav-btn next" id="productNext" type="button" aria-label="Next color variant" data-icon="back" hidden></button>
+    </div>
+    <div class="product-dots" id="productDots" role="tablist" aria-label="Product color variants"></div>
+  </section>
+
+  <!-- ======================== device info ========================= -->
+  <section class="screen" id="screen-device" hidden>
+    <div class="device-name" id="deviceName">oraimo SpaceBuds Neo+</div>
+    <div id="deviceRows"></div>
+    <p class="status" id="deviceStatus" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- ======================= desktop settings ===================== -->
+  <section class="screen studio-pad" id="screen-settings" hidden>
+    <div class="studio-card">
+      <div class="studio-card-head">
+        <h3>Appearance &amp; Theme</h3>
+        <button class="studio-btn sm" id="openThemesBtn" type="button">Manage Themes</button>
+      </div>
+      <div class="studio-row">
+        <div>
+          <div>Active Theme</div>
+          <small class="studio-sub" id="settingsThemeName">Oraimo Legacy</small>
+        </div>
+        <select class="studio-select" id="settingsThemeSelect" style="max-width:210px" aria-label="Active theme"></select>
+      </div>
+    </div>
+
+    <div class="studio-card">
+      <h3>Automation &amp; Polling</h3>
+      <div class="studio-row">
+        <span>Hooks &amp; Events Engine</span>
+        <button class="switch" id="settingsHooksSwitch" type="button" role="switch" aria-checked="true" aria-label="Enable Hooks & Events"></button>
+      </div>
+      <div class="studio-row">
+        <span>Developer Mode Tools</span>
+        <button class="switch" id="settingsDevSwitch" type="button" role="switch" aria-checked="true" aria-label="Enable Developer Mode"></button>
+      </div>
+      <div class="studio-row">
+        <span>State Sync Interval</span>
+        <select class="studio-select" id="settingsPollSelect" style="max-width:150px" aria-label="Sync interval">
+          <option value="1500">1.5 seconds</option>
+          <option value="2500">2.5 seconds</option>
+          <option value="4000">4 seconds</option>
+          <option value="8000">8 seconds</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="studio-card">
+      <h3>Keyboard Shortcuts &amp; Tray</h3>
+      <p class="studio-sub">Global tray &amp; system hotkeys work when running <code>python tray.py</code> (optional <code>pystray pillow keyboard</code>).</p>
+      <div class="studio-row"><span>Go Back</span><span class="shortcut-kbd">Esc</span></div>
+      <div class="studio-row"><span>Save Edit EQ / Language</span><span class="shortcut-kbd">Ctrl+S</span></div>
+      <div class="studio-row"><span>Switch Product Variant / Ear Tab</span><span class="shortcut-kbd">← / →</span></div>
+      <div class="studio-row"><span>Tune Focused EQ Slider</span><span class="shortcut-kbd">↑ / ↓ / Wheel</span></div>
+      <div class="studio-row"><span>Global Cycle ANC (tray.py)</span><span class="shortcut-kbd">Ctrl+Alt+A</span></div>
+      <div class="studio-row"><span>Global Toggle Game Mode (tray.py)</span><span class="shortcut-kbd">Ctrl+Alt+G</span></div>
+      <div class="studio-row"><span>Open App Window (tray.py)</span><span class="shortcut-kbd">Ctrl+Alt+O</span></div>
+    </div>
+    <p class="status" id="settingsStatus" role="status" aria-live="polite"></p>
+    <div class="studio-card milestone-card">
+      <span class="milestone-label">Next milestone</span>
+      <h3 class="milestone-name">Milestone 2 · Desktop Integration</h3>
+      <p class="studio-sub">Features needed to be added</p>
+      <ul class="milestone-needs">
+        <li>Start on login and launch minimised to the system tray</li>
+        <li>Shortcut editor on this screen with live tray re-registration (tray.py reads settings.json at launch)</li>
+        <li>Native desktop notifications for battery thresholds and hook events</li>
+        <li>Selectable tray icon and a compact mini-player popup</li>
+        <li>Desktop app update check, separate from firmware updates</li>
+      </ul>
+      <a class="milestone-contribute" href="https://github.com/0xKernelEclipse/spacebuds" target="_blank" rel="noopener noreferrer">
+        <span>Contribute</span>
+        <span class="milestone-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ==================== themes & community ====================== -->
+  <section class="screen studio-pad" id="screen-themes" hidden>
+    <div class="studio-card">
+      <div class="studio-card-head">
+        <h3>Installed Themes</h3>
+        <button class="studio-btn sm muted" id="exportActiveThemeBtn" type="button">Export Active</button>
+      </div>
+      <p class="studio-sub">Default theme is <b>Oraimo Legacy</b>. Select any theme to apply live and save.</p>
+      <div class="theme-grid" id="themeGrid"></div>
+    </div>
+
+    <div class="studio-card">
+      <h3>Create Custom Theme</h3>
+      <div class="studio-grid-2" style="margin-bottom:10px">
+        <div class="studio-field"><label for="themeNameIn">Theme Name</label><input class="studio-input" id="themeNameIn" placeholder="Midnight Neon"></div>
+        <div class="studio-field"><label for="themeAuthorIn">Author</label><input class="studio-input" id="themeAuthorIn" placeholder="Your name"></div>
+      </div>
+      <div class="color-row" style="margin-bottom:10px">
+        <label class="color-chip"><input type="color" id="tcBgTop" value="#2a2e34"><span>Top BG</span></label>
+        <label class="color-chip"><input type="color" id="tcBgMid" value="#191d20"><span>Mid BG</span></label>
+        <label class="color-chip"><input type="color" id="tcBgBot" value="#070708"><span>Bot BG</span></label>
+        <label class="color-chip"><input type="color" id="tcCard" value="#292f33"><span>Card</span></label>
+        <label class="color-chip"><input type="color" id="tcSurface" value="#1d2123"><span>Surface</span></label>
+        <label class="color-chip"><input type="color" id="tcAccent" value="#82e600"><span>Accent</span></label>
+        <label class="color-chip"><input type="color" id="tcText" value="#ffffff"><span>Text</span></label>
+        <label class="color-chip"><input type="color" id="tcDanger" value="#ed3e52"><span>Danger</span></label>
+      </div>
+      <div class="theme-actions">
+        <button class="studio-btn solid" id="saveCustomThemeBtn" type="button">Save &amp; Apply Theme</button>
+        <button class="studio-btn muted" id="previewCustomThemeBtn" type="button">Preview</button>
+      </div>
+    </div>
+
+    <div class="studio-card">
+      <h3>Community Theme Sharing</h3>
+      <p class="studio-sub">Paste a community <code>ORAIMO-THEME:...</code> share code or raw JSON below, or export your active theme to share with others.</p>
+      <textarea class="studio-textarea" id="themeShareText" placeholder="ORAIMO-THEME:... or { &quot;name&quot;: &quot;...&quot;, &quot;vars&quot;: { ... } }"></textarea>
+      <div class="theme-actions" style="margin-top:10px">
+        <button class="studio-btn solid" id="importThemeBtn" type="button">Import Theme</button>
+        <button class="studio-btn muted" id="copyShareCodeBtn" type="button">Copy Share Code</button>
+        <button class="studio-btn muted" id="downloadThemeJsonBtn" type="button">Download .json</button>
+      </div>
+    </div>
+    <p class="status" id="themesStatus" role="status" aria-live="polite"></p>
+    <div class="studio-card milestone-card">
+      <span class="milestone-label">Next milestone</span>
+      <h3 class="milestone-name">Milestone 2 · Community Theme Gallery</h3>
+      <p class="studio-sub">Features needed to be added</p>
+      <ul class="milestone-needs">
+        <li>One-click theme links with an integrity checksum</li>
+        <li>Bundled light and high-contrast accessibility presets</li>
+        <li>Theme packs that bundle product artwork and icon styling</li>
+        <li>Community gallery with browsing, submissions, ratings and moderation</li>
+        <li>Import history with a diff preview and one-click undo</li>
+      </ul>
+      <a class="milestone-contribute" href="https://github.com/0xKernelEclipse/spacebuds" target="_blank" rel="noopener noreferrer">
+        <span>Contribute</span>
+        <span class="milestone-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ======================= smart profiles ======================= -->
+  <section class="screen studio-pad" id="screen-profiles" hidden>
+    <div class="studio-card">
+      <h3>Smart Profiles</h3>
+      <p class="studio-sub">One-click presets combining ANC, EQ, Game Mode, and Sound360 — also callable from Hooks &amp; Events.</p>
+      <div class="profile-grid" id="profileGrid"></div>
+    </div>
+
+    <div class="studio-card">
+      <h3>Create Custom Profile</h3>
+      <div class="studio-grid-3" style="margin-bottom:10px">
+        <div class="studio-field"><label for="profNameIn">Name</label><input class="studio-input" id="profNameIn" placeholder="Late Night Chill"></div>
+        <div class="studio-field">
+          <label for="profAncIn">ANC Mode</label>
+          <select class="studio-select" id="profAncIn">
+            <option value="1">Noise Cancellation</option>
+            <option value="0">Normal (Off)</option>
+            <option value="2">Transparency</option>
+          </select>
+        </div>
+        <div class="studio-field">
+          <label for="profEqIn">EQ Preset</label>
+          <select class="studio-select" id="profEqIn">
+            <option value="1">Standard</option>
+            <option value="2">HavyBass™</option>
+            <option value="3">Rock</option>
+            <option value="4">Jazz</option>
+            <option value="5">Vocal</option>
+            <option value="7">Tuned by Tahsan</option>
+            <option value="8">Game (SpaceBox)</option>
+          </select>
+        </div>
+      </div>
+      <div class="studio-grid-2" style="margin-bottom:10px">
+        <label class="studio-row" style="border:0;min-height:36px"><span>Game Mode</span><input type="checkbox" id="profGameIn"></label>
+        <label class="studio-row" style="border:0;min-height:36px"><span>Sound360 Spatial</span><input type="checkbox" id="profSpaceIn"></label>
+      </div>
+      <button class="studio-btn solid" id="saveProfileBtn" type="button">Save Profile</button>
+    </div>
+    <p class="status" id="profilesStatus" role="status" aria-live="polite"></p>
+    <div class="studio-card milestone-card">
+      <span class="milestone-label">Next milestone</span>
+      <h3 class="milestone-name">Milestone 2 · Context-Aware Profiles</h3>
+      <p class="studio-sub">Features needed to be added</p>
+      <ul class="milestone-needs">
+        <li>Bind profiles to a specific product and colour variant</li>
+        <li>Time-window schedules (the hook engine currently matches only an exact HH:MM)</li>
+        <li>Quick-switch profile buttons on the Devices tab and tray menu</li>
+        <li>Custom EQ curves and icon choice in the profile editor</li>
+        <li>Export and import profiles as JSON or share codes</li>
+      </ul>
+      <a class="milestone-contribute" href="https://github.com/0xKernelEclipse/spacebuds" target="_blank" rel="noopener noreferrer">
+        <span>Contribute</span>
+        <span class="milestone-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ======================= hooks & events ======================= -->
+  <section class="screen studio-pad" id="screen-hooks" hidden>
+    <div class="studio-card">
+      <div class="studio-card-head">
+        <h3>Automation Rules</h3>
+        <button class="switch" id="hooksMasterSwitch" type="button" role="switch" aria-checked="true" aria-label="Master hooks switch"></button>
+      </div>
+      <p class="studio-sub">Event-driven <b>WHEN → IF → THEN</b> rules running automatically while connected.</p>
+      <div id="hooksList"></div>
+    </div>
+
+    <div class="studio-card">
+      <h3>Create Hook Rule</h3>
+      <div class="studio-grid-2" style="margin-bottom:10px">
+        <div class="studio-field"><label for="hookNameIn">Rule Name</label><input class="studio-input" id="hookNameIn" placeholder="Auto Game Mode"></div>
+        <div class="studio-field">
+          <label for="hookTriggerIn">WHEN (Trigger)</label>
+          <select class="studio-select" id="hookTriggerIn">
+            <option value="connect">Earbuds Connected</option>
+            <option value="disconnect">Earbuds Disconnected</option>
+            <option value="battery_below">Battery Below %</option>
+            <option value="battery_above">Battery Above %</option>
+            <option value="anc_change">ANC Mode Changes</option>
+            <option value="game_change">Game Mode Changes</option>
+            <option value="time_of_day">Time of Day (HH:MM)</option>
+            <option value="manual">Manual Only</option>
+          </select>
+        </div>
+        <div class="studio-field"><label for="hookTrigValIn">Trigger Value (optional)</label><input class="studio-input" id="hookTrigValIn" placeholder="e.g. 20 or 22:30"></div>
+        <div class="studio-field">
+          <label for="hookCondIn">IF (Condition)</label>
+          <select class="studio-select" id="hookCondIn">
+            <option value="none">Always</option>
+            <option value="battery_below">Battery below %</option>
+            <option value="anc_is">ANC mode is (0/1/2)</option>
+            <option value="game_is">Game mode is (on/off)</option>
+            <option value="device_type">Device type ID</option>
+          </select>
+        </div>
+        <div class="studio-field"><label for="hookCondValIn">Condition Value</label><input class="studio-input" id="hookCondValIn" placeholder="e.g. 20, 1, on"></div>
+        <div class="studio-field">
+          <label for="hookActionIn">THEN (Action)</label>
+          <select class="studio-select" id="hookActionIn">
+            <option value="apply_profile">Apply Smart Profile</option>
+            <option value="set_anc">Set ANC Mode (0/1/2)</option>
+            <option value="set_eq">Set EQ Preset (1-7)</option>
+            <option value="set_game">Set Game Mode (on/off)</option>
+            <option value="set_space">Set Sound360 (on/off)</option>
+            <option value="notify">Log Notification</option>
+          </select>
+        </div>
+      </div>
+      <div class="studio-field" style="margin-bottom:10px">
+        <label for="hookActValIn">Action Value (profile id: gaming/music/study/work, or 0/1/2, on/off)</label>
+        <input class="studio-input" id="hookActValIn" value="music">
+      </div>
+      <button class="studio-btn solid" id="saveHookBtn" type="button">Add Hook Rule</button>
+    </div>
+
+    <div class="studio-card">
+      <div class="studio-card-head">
+        <h3>Automation Log / Debugger</h3>
+        <button class="studio-btn sm muted" id="clearHookLogsBtn" type="button">Clear</button>
+      </div>
+      <pre class="dev-pre" id="hooksLogPre">No hook executions yet.</pre>
+    </div>
+    <p class="status" id="hooksStatus" role="status" aria-live="polite"></p>
+    <div class="studio-card milestone-card">
+      <span class="milestone-label">Next milestone</span>
+      <h3 class="milestone-name">Milestone 2 · Deeper Automation</h3>
+      <p class="studio-sub">Features needed to be added</p>
+      <ul class="milestone-needs">
+        <li>Case open/closed, charging-complete and idle-time triggers</li>
+        <li>Multi-condition rules with AND / OR groups</li>
+        <li>Per-rule cooldown and quiet hours to limit repeat runs</li>
+        <li>Dry-run test that previews exactly what a rule would change</li>
+        <li>Export/import rule sets and download the execution log as JSON</li>
+      </ul>
+      <a class="milestone-contribute" href="https://github.com/0xKernelEclipse/spacebuds" target="_blank" rel="noopener noreferrer">
+        <span>Contribute</span>
+        <span class="milestone-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ======================= developer mode ======================= -->
+  <section class="screen studio-pad" id="screen-dev" hidden>
+    <div class="dev-tabs" role="tablist">
+      <button class="dev-tab" type="button" data-devtab="packets" aria-selected="true">Packet Inspector</button>
+      <button class="dev-tab" type="button" data-devtab="console" aria-selected="false">Command Console</button>
+      <button class="dev-tab" type="button" data-devtab="diag" aria-selected="false">Diagnostics</button>
+      <button class="dev-tab" type="button" data-devtab="batt" aria-selected="false">Battery Intelligence</button>
+    </div>
+
+    <div class="studio-card" id="devPanelPackets">
+      <div class="studio-card-head">
+        <h3>Live RCSP / AB Mate Frames</h3>
+        <div class="theme-actions">
+          <button class="studio-btn sm muted" id="devPausePktsBtn" type="button">Pause</button>
+          <button class="studio-btn sm muted" id="devClearPktsBtn" type="button">Clear</button>
+        </div>
+      </div>
+      <div class="packet-table-wrap">
+        <table class="packet-table">
+          <thead><tr><th>Time</th><th>Dir</th><th>Op</th><th>Name</th><th>Hex</th></tr></thead>
+          <tbody id="devPacketBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="studio-card" id="devPanelConsole" hidden>
+      <h3>Raw Command Console</h3>
+      <p class="studio-sub">Send non-OTA RCSP / AB Mate commands manually. OTA opcodes (<code>0xE1–E8</code>, <code>0xA0–A3</code>) are safety-blocked.</p>
+      <div class="studio-grid-2" style="margin-bottom:10px">
+        <div class="studio-field"><label for="devOpIn">Opcode (hex)</label><input class="studio-input" id="devOpIn" value="0x03"></div>
+        <div class="studio-field"><label for="devHexIn">Hex Payload</label><input class="studio-input" id="devHexIn" value="FF FF FF FF 00"></div>
+      </div>
+      <button class="studio-btn solid" id="devSendCmdBtn" type="button">Send Command</button>
+      <pre class="dev-pre" id="devCmdOut" style="margin-top:10px">Ready.</pre>
+    </div>
+
+    <div class="studio-card" id="devPanelDiag" hidden>
+      <div class="studio-card-head">
+        <h3>Protocol Diagnostics</h3>
+        <button class="studio-btn sm muted" id="devRefreshDiagBtn" type="button">Refresh</button>
+      </div>
+      <pre class="dev-pre" id="devDiagPre">Loading…</pre>
+    </div>
+
+    <div class="studio-card" id="devPanelBatt" hidden>
+      <div class="studio-card-head">
+        <h3>Battery Intelligence</h3>
+        <button class="studio-btn sm muted" id="devRefreshBattBtn" type="button">Refresh</button>
+      </div>
+      <div id="devBattSummary" class="studio-sub">Collecting samples…</div>
+      <pre class="dev-pre" id="devBattPre"></pre>
+    </div>
+    <p class="status" id="devStatus" role="status" aria-live="polite"></p>
+    <div class="studio-card milestone-card">
+      <span class="milestone-label">Next milestone</span>
+      <h3 class="milestone-name">Milestone 2 · Protocol Workbench</h3>
+      <p class="studio-sub">Features needed to be added</p>
+      <ul class="milestone-needs">
+        <li>One-click replay of a captured frame from the packet table</li>
+        <li>Save, load and diff packet captures as JSONL files</li>
+        <li>Field-level decoders for unknown opcodes</li>
+        <li>Automation macros with sequences, delays and readback assertions</li>
+        <li>Redacted diagnostic bundle export (MAC, serial numbers and paths removed)</li>
+      </ul>
+      <a class="milestone-contribute" href="https://github.com/0xKernelEclipse/spacebuds" target="_blank" rel="noopener noreferrer">
+        <span>Contribute</span>
+        <span class="milestone-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<!-- ===================== bottom navigation ====================== -->
+<nav class="bottom-nav" id="bottomNav" aria-label="Primary navigation">
+  <button class="nav-tab" id="navDevice" type="button" aria-selected="true">
+    <svg viewBox="0 0 22 18" width="22" height="18" aria-hidden="true">
+      <path d="M20 10H18V7C18 5.14348 17.2625 3.36301 15.9497 2.05025C14.637 0.737498 12.8565 0 11 0C9.14349 0 7.36301 0.737498 6.05025 2.05025C4.7375 3.36301 4 5.14348 4 7V10H2C1.46974 10.0006 0.961373 10.2115 0.586426 10.5864C0.211479 10.9614 0.000579021 11.4697 0 12V16C0.000579021 16.5303 0.211479 17.0386 0.586426 17.4136C0.961373 17.7885 1.46974 17.9994 2 18H4.5C4.63261 18 4.75979 17.9473 4.85355 17.8536C4.94732 17.7598 5 17.6326 5 17.5V7C5 3.69156 7.69156 1 11 1C14.3084 1 17 3.69156 17 7V17.5C17 17.5657 17.0129 17.6307 17.0381 17.6913C17.0632 17.752 17.1 17.8071 17.1464 17.8536C17.1929 17.9 17.248 17.9368 17.3087 17.9619C17.3693 17.9871 17.4343 18 17.5 18H20C20.5303 17.9994 21.0386 17.7885 21.4136 17.4136C21.7885 17.0386 21.9994 16.5303 22 16V12C21.9994 11.4697 21.7885 10.9614 21.4136 10.5864C21.0386 10.2115 20.5303 10.0006 20 10Z" fill="currentColor"/>
+    </svg>
+    <span data-i18n="nav_device">Device</span>
+  </button>
+  <button class="nav-tab" id="navMe" type="button" aria-selected="false">
+    <svg viewBox="0 0 19 18" width="20" height="18" aria-hidden="true">
+      <path d="M11.9017 8.3062C13.1626 7.50887 14 6.10222 14 4.5C14 2.01472 11.9853 0 9.5 0C7.01472 0 5 2.01472 5 4.5C5 6.10222 5.83736 7.50887 7.09832 8.3062C3.01445 9.37005 0 13.083 0 17.5C0 17.7761 0.223858 18 0.5 18C0.776142 18 1 17.7761 1 17.5C1 12.8056 4.80558 9 9.5 9C14.1944 9 18 12.8056 18 17.5C18 17.7761 18.2239 18 18.5 18C18.7761 18 19 17.7761 19 17.5C19 13.083 15.9856 9.37005 11.9017 8.3062ZM6 4.5C6 2.567 7.567 1 9.5 1C11.433 1 13 2.567 13 4.5C13 6.433 11.433 8 9.5 8C7.567 8 6 6.433 6 4.5Z" fill="currentColor"/>
+    </svg>
+    <span data-i18n="nav_me">Me</span>
+  </button>
+</nav>
+
+<!-- ===================== connection sheet ======================= -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Connection details">
+    <h3>Connection</h3>
+    <dl class="facts">
+      <dt>Status</dt><dd id="factStatus">—</dd>
+      <dt>Serial port</dt><dd id="factPort">—</dd>
+      <dt>Transport</dt><dd>Bluetooth SPP · Jieli RCSP</dd>
+    </dl>
+    <p class="sheet-text" id="factError" hidden></p>
+    <button class="btn" id="reconnect" type="button">Reconnect</button>
+    <button class="btn ghost" id="closeSheet" type="button">Close</button>
+  </div>
+</div>
+
+<!-- ====================== action picker ========================= -->
+<div class="sheet" id="actionSheet" hidden>
+  <div class="picker-panel" role="dialog" aria-modal="true" aria-labelledby="actionTitle">
+    <div class="picker-head"><h3 id="actionTitle">Function</h3></div>
+    <div class="picker-body">
+      <div class="picker-wheel" id="actionList" role="listbox" tabindex="0"></div>
+      <div class="picker-lines" aria-hidden="true"><i></i><i></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= delete confirm ======================= -->
+<div class="dialog-backdrop" id="deleteSheet" hidden>
+  <div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+    <h3 class="dialog-title" id="deleteTitle">The equalizer cannot be restored after being deleted.</h3>
+    <p class="dialog-message" id="deleteText">Are you sure you want to continue?</p>
+    <div class="dialog-actions">
+      <button class="dlg-btn dlg-cancel" id="cancelDelete" type="button">Cancel</button>
+      <button class="dlg-btn dlg-confirm" id="confirmDelete" type="button">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= unbind confirm ======================== -->
+<div class="dialog-backdrop" id="unbindSheet" hidden>
+  <div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="unbindTitle">
+    <h3 class="dialog-title" id="unbindTitle">After unbinding, you will not be able to use the app and all related data will be deleted.</h3>
+    <p class="dialog-message">Are you sure you want to continue?</p>
+    <div class="dialog-actions">
+      <button class="dlg-btn dlg-cancel" id="cancelUnbind" type="button">Cancel</button>
+      <button class="dlg-btn dlg-confirm" id="confirmUnbind" type="button">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== withdraw confirm ======================= -->
+<div class="dialog-backdrop" id="withdrawSheet" hidden>
+  <div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="withdrawTitle">
+    <h3 class="dialog-title" id="withdrawTitle">Withdraw Consent</h3>
+    <p class="dialog-message dialog-message-left">Are you sure you want to withdraw your consent?</p>
+    <div class="dialog-actions">
+      <button class="dlg-btn dlg-cancel" id="cancelWithdraw" type="button">Cancel</button>
+      <button class="dlg-btn dlg-confirm" id="confirmWithdraw" type="button">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== firmware confirm ======================= -->
+<div class="dialog-backdrop" id="fwConfirmSheet" hidden>
+  <div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="fwConfirmTitle">
+    <h3 class="dialog-title" id="fwConfirmTitle">Confirm Firmware Upgrade</h3>
+    <div class="dialog-message dialog-message-left" id="fwConfirmBody">
+      <p style="margin:0 0 8px">Before starting, please verify:</p>
+      <ul style="margin:0 0 10px;padding-left:18px;line-height:1.5">
+        <li>Both earbuds are out of the case and near this computer.</li>
+        <li>Battery is strictly above <b>20%</b> on each earbud.</li>
+        <li>No music is playing and no call is active.</li>
+        <li>Do <b>not</b> close this app or turn off Bluetooth during the upgrade.</li>
+      </ul>
+      <p style="margin:0;color:#f5a623;font-size:12px">Note: Live desktop firmware flashing has not yet been tested on real hardware with a published cloud update.</p>
+    </div>
+    <div class="dialog-actions">
+      <button class="dlg-btn dlg-cancel" id="cancelFwUpgrade" type="button">Cancel</button>
+      <button class="dlg-btn dlg-confirm" id="confirmFwUpgrade" type="button">Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= legal info modal ===================== -->
+<div class="dialog-backdrop" id="legalSheet" hidden>
+  <div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+    <h3 class="dialog-title" id="legalTitle">oraimo sound</h3>
+    <p class="dialog-message" id="legalBody"></p>
+    <div class="dialog-actions">
+      <button class="dlg-btn dlg-confirm" id="closeLegal" type="button">OK</button>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/libpag.min.js"></script>
+<script src="icons-fallback.js?v=141"></script>
+<script src="icons.js?v=141"></script>
+<script src="app.js?v=141"></script>
+<script src="studio.js?v=141"></script>
+</body>
+</html>

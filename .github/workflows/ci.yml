@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install package and test tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -c constraints.txt ".[dev]"
+          python -m playwright install --with-deps chromium
+
+      - name: Run regression tests
+        run: python -X utf8 test_hardening.py
+
+      - name: Run protocol tests
+        run: python -X utf8 test_protocols.py
+
+      - name: Check UI script syntax
+        run: |
+          node --check ui/app.js
+          node --check ui/studio.js
+          node --check ui/icons.js
+          node --check ui/icons-fallback.js
+
+      - name: Run headless UI check
+        run: python -X utf8 tests/ui_check.py
+
+      - name: Verify wheel contents
+        run: |
+          python -m pip wheel . --no-deps -w dist
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+
+          wheel = next(Path("dist").glob("*.whl"))
+          with zipfile.ZipFile(wheel) as archive:
+              names = set(archive.namelist())
+              uncompressed = sum(info.file_size for info in archive.infolist())
+          required = {
+              "server.py",
+              "runtime_paths.py",
+              "cli.py",
+              "ui/index.html",
+              "ui/app.js",
+              "ui/studio.js",
+              "ui/icons.js",
+              "ui/icons-fallback.js",
+              "ui/vendor/libpag.min.js",
+              "ui/vendor/libpag.wasm",
+              "ui/vendor/libpag.LICENSE.txt",
+              "ui/assets/products",
+          }
+          missing = {
+              name
+              for name in required
+              if not any(n == name or n.startswith(name + "/") for n in names)
+          }
+          if missing:
+              raise SystemExit(f"wheel is missing: {sorted(missing)}")
+          forbidden_dirs = (".cache/", "exports/", "RealApp/")
+          forbidden_files = {
+              "custom_eq.json",
+              "settings.json",
+              "themes.json",
+              "profiles.json",
+              "hooks.json",
+              "variants.json",
+          }
+          leaked = sorted(
+              n
+              for n in names
+              if n.startswith(forbidden_dirs) or n in forbidden_files
+          )
+          if leaked:
+              raise SystemExit(f"wheel contains local state: {leaked}")
+          if not any(n.endswith("/LICENSE") for n in names):
+              raise SystemExit("wheel is missing LICENSE")
+          print(f"{wheel.name}: {len(names)} entries, {uncompressed} uncompressed bytes")
+          PY
