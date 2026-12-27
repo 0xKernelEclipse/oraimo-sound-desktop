@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation & Architecture
+    url: https://github.com/0xKernelEclipse/oraimo-sound-desktop/blob/main/docs/ARCHITECTURE.md
+    about: Protocol notes, Exclusive presets, Custom EQ storage, and OTA audit log schema.
+  - name: Security Policy
+    url: https://github.com/0xKernelEclipse/oraimo-sound-desktop/blob/main/SECURITY.md
+    about: Report security vulnerabilities privately.

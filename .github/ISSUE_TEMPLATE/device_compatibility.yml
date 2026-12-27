@@ -1,0 +1,67 @@
+name: Device compatibility report
+description: Report how your oraimo earbuds or speaker work with Oraimo Sound Desktop (OSD)
+title: "[Device] "
+labels: ["hardware-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping test more of the 66 catalog models!
+        Please close the official mobile app before running the CLI command below.
+
+  - type: input
+    id: model
+    attributes:
+      label: Model name
+      placeholder: e.g. oraimo FreePods 4, SpaceBuds Neo+, SpaceBox (300)
+    validations:
+      required: true
+
+  - type: input
+    id: device_info
+    attributes:
+      label: Device type / Chip / Firmware (if known)
+      placeholder: e.g. device_type 3231, JL, fw 1.0.4
+    validations:
+      required: false
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11
+        - Windows 10
+        - Linux (Ubuntu / Debian / Mint)
+        - Linux (Arch / Fedora / other)
+        - macOS
+    validations:
+      required: true
+
+  - type: textarea
+    id: results
+    attributes:
+      label: What worked and what didn't?
+      description: Mention ANC, Game Mode, Sound360, EQ presets, Custom EQ, battery levels, touch controls, dual-device, Find Device, etc.
+      placeholder: |
+        Worked: battery, ANC, EQ presets, touch controls
+        Didn't work: Sound360 stayed off
+    validations:
+      required: true
+
+  - type: textarea
+    id: state_json
+    attributes:
+      label: Output of `oraimo-cli --json state`
+      description: Remove your MAC address if you prefer not to share it.
+      render: json
+    validations:
+      required: false
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Extra notes (optional)
+      placeholder: Connection method (COM port / rfcomm / cu.*), screenshots, or logs.
+    validations:
+      required: false
