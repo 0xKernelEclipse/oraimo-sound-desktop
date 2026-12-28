@@ -245,8 +245,11 @@ jobs:
             --hidden-import transport \
             server.py
 
-          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${raw_ver}" "dist/OraimoSoundDesktop.app/Contents/Info.plist"
-          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${raw_ver}" "dist/OraimoSoundDesktop.app/Contents/Info.plist"
+          PLIST="dist/OraimoSoundDesktop.app/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${raw_ver}" "$PLIST" || \
+            /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string ${raw_ver}" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${raw_ver}" "$PLIST" || \
+            /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string ${raw_ver}" "$PLIST"
 
           pyinstaller --noconfirm --clean --onefile \
             --name "oraimo-cli-${ver}-macos" \
