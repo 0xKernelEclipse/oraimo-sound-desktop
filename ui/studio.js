@@ -67,6 +67,7 @@
   let activeAppIconId = "oraimo-official";
   let devTab = "packets";
   let devPktsPaused = false;
+  let devModeEnabled = true;
   let devPollTimer = null;
   let devPollInFlight = false;
   let devLastPktId = 0;
@@ -230,8 +231,14 @@
         if (typeof window.setPollInterval === "function" && sRes.settings.poll_interval_ms) {
           window.setPollInterval(sRes.settings.poll_interval_ms);
         }
+        const devEnabled = sRes.settings.dev_mode !== false;
+        devModeEnabled = devEnabled;
         const devRow = $("meDev");
-        if (devRow) devRow.hidden = sRes.settings.dev_mode === false;
+        if (devRow) devRow.hidden = !devEnabled;
+        if (!devEnabled) {
+          clearInterval(devPollTimer);
+          devPollTimer = null;
+        }
       }
       renderThemes();
       renderAppIcons();
@@ -355,8 +362,10 @@
       if ($("settingsHooksSwitch")) $("settingsHooksSwitch").setAttribute("aria-checked", String(s.hooks_enabled !== false));
       if ($("settingsDevSwitch")) $("settingsDevSwitch").setAttribute("aria-checked", String(s.dev_mode !== false));
       if ($("settingsPollSelect")) $("settingsPollSelect").value = String(s.poll_interval_ms || 2500);
+      const devEnabled = s.dev_mode !== false;
+      devModeEnabled = devEnabled;
       const devRow = $("meDev");
-      if (devRow) devRow.hidden = s.dev_mode === false;
+      if (devRow) devRow.hidden = !devEnabled;
       setMsg("settingsStatus", "");
     } catch (err) {
       setMsg("settingsStatus", err.message, true);
@@ -530,8 +539,13 @@
     $("settingsDevSwitch")?.addEventListener("click", async (e) => {
       const next = e.currentTarget.getAttribute("aria-checked") !== "true";
       e.currentTarget.setAttribute("aria-checked", String(next));
+      devModeEnabled = next;
       const devRow = $("meDev");
       if (devRow) devRow.hidden = !next;
+      if (!next) {
+        clearInterval(devPollTimer);
+        devPollTimer = null;
+      }
       await updateSettings({ dev_mode: next });
     });
     $("settingsPollSelect")?.addEventListener("change", (e) => {
@@ -776,6 +790,10 @@
       else if (screen === "profiles") loadProfiles();
       else if (screen === "hooks") loadHooks();
       else if (screen === "dev") {
+        if (!devModeEnabled) {
+          setMsg("devStatus", "Developer Mode is disabled in Settings.", true);
+          return;
+        }
         setDevTab(devTab);
         devPollTimer = setInterval(pollDevPackets, 1000);
       }

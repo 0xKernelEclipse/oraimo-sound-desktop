@@ -37,6 +37,8 @@ KEY_GESTURES = {
     "triple": 3,
     "4": 4,
     "long": 4,
+    "5": 5,
+    "long3": 5,
 }
 KEY_MODES = {"0": 0, "none": 0, "1": 1, "music": 1, "music control": 1, "2": 2, "volume": 2, "volume control": 2}
 SHORTCUT_KEYS = ("anc_cycle", "game_toggle", "open_app")

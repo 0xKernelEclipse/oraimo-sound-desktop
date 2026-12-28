@@ -1640,9 +1640,9 @@ class Handler(SimpleHTTPRequestHandler):
                     or ear not in (1, 2)
                     or isinstance(gesture, bool)
                     or not isinstance(gesture, int)
-                    or gesture not in (1, 2, 3, 4)
+                    or gesture not in (1, 2, 3, 4, 5)
                 ):
-                    self._json({"error": "ear must be 1 or 2 and gesture must be 1-4"}, 400)
+                    self._json({"error": "ear must be 1 or 2 and gesture must be 1-5"}, 400)
                     return
                 if isinstance(action, bool) or not isinstance(action, int) or action not in KEY_ACTION_NAMES:
                     self._json({"error": "unknown key action"}, 400)

@@ -697,8 +697,8 @@ function renderDeviceCards(container, allowDelete = false) {
       <button class="dev-card" type="button" data-open-device="1">
         <img class="dev-card-img blur-up" src="${esc(v.case_img)}" data-blur="loading" data-fallback="${esc(DEFAULT_IMAGE)}" alt="${esc(prod.name)}">
         <div class="dev-card-body">
-          <div class="dev-card-name">${prod.name}</div>
-          <div class="dev-card-mac">${mac}</div>
+          <div class="dev-card-name">${esc(prod.name)}</div>
+          <div class="dev-card-mac">${esc(mac)}</div>
           <div class="dev-card-batts">${leftChip}${rightChip}${caseChip}</div>
         </div>
         <span class="dev-ble-icon">${icon("ble", on, false)}</span>
@@ -786,7 +786,7 @@ function buildProductPager() {
     els.productDots.hidden = false;
     els.productDots.innerHTML = vars.map((v, i) => `
       <button class="product-dot" type="button" data-idx="${i}"
-              aria-label="${v.name || `Variant ${i + 1}`}"
+              aria-label="${esc(v.name || `Variant ${i + 1}`)}"
               aria-selected="${i === state.colorIndex}"></button>`).join("");
   } else {
     els.productDots.hidden = true;
@@ -1832,9 +1832,9 @@ function renderEq(data) {
     const pKey = presetKey(preset.name);
     grid.push(`
       <button class="preset" type="button" data-mode="${preset.mode}"
-              aria-pressed="${selected === key}" aria-label="${preset.name}">
+              aria-pressed="${selected === key}" aria-label="${esc(preset.name)}">
         ${icon("eqPreset", pKey)}
-        <span>${preset.name}</span>
+        <span>${esc(preset.name)}</span>
       </button>`);
   }
 
@@ -1842,9 +1842,9 @@ function renderEq(data) {
     const key = `custom:${item.index}`;
     grid.push(`
       <button class="preset" type="button" data-custom="${item.index}"
-              aria-pressed="${selected === key}" aria-label="${item.name}">
+              aria-pressed="${selected === key}" aria-label="${esc(item.name)}">
         ${icon("eqPreset", "custom")}
-        <span>${item.name}</span>
+        <span>${esc(item.name)}</span>
         <span class="delete" role="button" tabindex="0" data-delete="${item.index}"
               aria-label="Delete ${esc(item.name)}">${icon("eqDelete")}</span>
       </button>`);
