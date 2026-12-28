@@ -1,0 +1,32 @@
+# Oraimo Sound Desktop (OSD)
+
+> Your Oraimo devices. Beyond the official app.
+
+Oraimo Sound Desktop (OSD, package `oraimo-sound`) is an unofficial, open-source desktop control panel, CLI (`oraimo-cli`), and automation studio for oraimo Bluetooth earbuds and speakers on Windows, Linux, and macOS.
+
+- Website: https://0xkerneleclipse.github.io/oraimo-sound-desktop/
+- Repository: https://github.com/0xKernelEclipse/oraimo-sound-desktop
+- Latest release: https://github.com/0xKernelEclipse/oraimo-sound-desktop/releases/latest
+- Current version: v1.1.0 (Beta)
+- License: MIT (source code and docs; vendor-derived artwork is outside MIT, see PROVENANCE.md)
+- Platforms: Windows, Linux, macOS (Python 3.11+, plus standalone Windows x64 executable in GitHub Releases)
+
+## What it solves
+The official oraimo Sound app is mobile-only. OSD communicates directly with earbuds and speakers over classic Bluetooth SPP/RFCOMM (no Android emulator, no cloud account, no telemetry) using JieLi RCSP and Bluetrum AB Mate protocols implemented from oraimo Sound V1.3.3. Every control verifies its result by reading state back from the device.
+
+## Key capabilities
+- Noise Control (Off, Active Noise Cancellation, Transparency)
+- Game Mode, Sound360 spatial audio, Dual-Device toggle, Find Device, Bluetooth rename
+- Equalizer: native presets, 5 custom curves per physical device, Hidden/Tahsan mode 7, and Exclusive SpaceBox presets on every device
+- Per-ear touch gesture remapping with readback verification
+- Themes (Oraimo Legacy default + 5 built-in + custom editor + share codes) and 7 selectable app icons
+- Smart Profiles and WHEN/IF/THEN automation hooks
+- Developer tools: live RCSP/AB Mate packet inspector, diagnostics, battery intelligence, raw command console (OTA opcodes blocked)
+- Loopback-only HTTP API (127.0.0.1) with strict Host/Origin allowlists and CSP
+- Experimental firmware checks and optional high-verbosity redacted debug audit logs
+
+## Hardware verification status
+- Hardware verified: oraimo SpaceBuds Neo+ (device_type 3231, JieLi RCSP, Windows COM SPP)
+- Protocol implemented: JieLi RCSP and Bluetrum AB Mate (covered by scripted tests)
+- Catalog entries: 66 models total (34 JieLi, 32 Bluetrum, including 8 speakers) awaiting community testing
+- Live firmware flashing: experimental and not live-tested on physical hardware; use the official phone app if guaranteed recovery matters

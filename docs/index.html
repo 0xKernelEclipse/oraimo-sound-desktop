@@ -3,163 +3,924 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Oraimo Sound Desktop (OSD) — oraimo Sound for PC, Windows, Linux &amp; macOS</title>
-  <meta name="description" content="Open-source desktop control panel for oraimo earbuds and speakers on Windows, Linux, and macOS. Control ANC, EQ, Game Mode, Sound360, and touch gestures natively over Bluetooth — no Android emulator.">
-  <meta name="keywords" content="oraimo sound pc, oraimo equalizer windows, oraimo spacebuds desktop, oraimo freepods windows, oraimo sound linux, jieli rcsp, bluetrum ab mate">
+  <!-- Paste your Google Search Console meta tag on the line below once issued -->
+  <!-- <meta name="google-site-verification" content="YOUR_TOKEN_HERE"> -->
+
+  <title>Oraimo Sound Desktop (OSD) | oraimo Sound for PC, Windows, Linux &amp; macOS</title>
+  <meta name="description" content="Open-source desktop control panel for oraimo earbuds and speakers on Windows, Linux, and macOS. Control ANC, EQ, Game Mode, Sound360, and touch gestures natively over Bluetooth with no Android emulator.">
+  <meta name="keywords" content="oraimo sound pc, oraimo equalizer windows, oraimo spacebuds desktop, oraimo freepods pc, oraimo sound linux, oraimo sound mac, jieli rcsp, bluetrum ab mate">
+  <link rel="canonical" href="https://0xkerneleclipse.github.io/oraimo-sound-desktop/">
+  <meta name="robots" content="index,follow">
+
+  <meta property="og:site_name" content="Oraimo Sound Desktop">
   <meta property="og:title" content="Oraimo Sound Desktop (OSD)">
   <meta property="og:description" content="Your Oraimo devices. Beyond the official app. Native desktop controls for Windows, Linux, and macOS.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://0xkerneleclipse.github.io/oraimo-sound-desktop/">
+  <meta property="og:image" content="https://0xkerneleclipse.github.io/oraimo-sound-desktop/screenshots/home-anc.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Oraimo Sound Desktop (OSD)">
+  <meta name="twitter:description" content="Native desktop controls for oraimo earbuds and speakers on Windows, Linux, and macOS. No Android emulator.">
+  <meta name="twitter:image" content="https://0xkerneleclipse.github.io/oraimo-sound-desktop/screenshots/home-anc.png">
+
   <link rel="icon" href="https://raw.githubusercontent.com/0xKernelEclipse/oraimo-sound-desktop/main/ui/icons-app/osd-stencil.svg" type="image/svg+xml">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://0xkerneleclipse.github.io/oraimo-sound-desktop/#website",
+        "url": "https://0xkerneleclipse.github.io/oraimo-sound-desktop/",
+        "name": "Oraimo Sound Desktop (OSD)",
+        "description": "Unofficial open-source desktop control panel, CLI, and automation studio for oraimo earbuds and speakers."
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://0xkerneleclipse.github.io/oraimo-sound-desktop/#app",
+        "name": "Oraimo Sound Desktop",
+        "alternateName": ["OSD", "oraimo-sound"],
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Windows 10, Windows 11, Linux, macOS",
+        "softwareVersion": "1.1.0",
+        "license": "https://opensource.org/licenses/MIT",
+        "url": "https://0xkerneleclipse.github.io/oraimo-sound-desktop/",
+        "downloadUrl": "https://github.com/0xKernelEclipse/oraimo-sound-desktop/releases/latest",
+        "codeRepository": "https://github.com/0xKernelEclipse/oraimo-sound-desktop",
+        "screenshot": "https://0xkerneleclipse.github.io/oraimo-sound-desktop/screenshots/home-anc.png",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://0xkerneleclipse.github.io/oraimo-sound-desktop/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is there an official oraimo Sound app for PC or Windows?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. oraimo only ships its official companion app on mobile. Oraimo Sound Desktop (OSD) is an unofficial, open-source alternative that runs locally on Windows, Linux, and macOS over classic Bluetooth SPP/RFCOMM without an Android emulator."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I change oraimo equalizer settings on Windows?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Pair your earbuds with Windows, close the phone app, launch Oraimo Sound Desktop (either the standalone Windows executable from Releases or via Python), and open Equalizer. You can pick native presets, save up to 5 custom curves per physical device, or use Exclusive SpaceBox presets."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which oraimo models are verified on real hardware?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "SpaceBuds Neo+ (device_type 3231, JieLi RCSP) is currently verified live on hardware for ANC, Game Mode, Sound360, EQ presets, custom EQ, battery levels, and touch controls. The catalog includes 66 models total across JieLi and Bluetrum awaiting community test reports."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is firmware flashing from the desktop app safe?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Live desktop firmware flashing is marked experimental and has not been verified on physical hardware with a published cloud update. Single-backup JieLi devices are hard-blocked, and updates require explicit acknowledgment. Use the official oraimo Sound mobile app if guaranteed recovery matters."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
   <style>
     :root {
       color-scheme: dark;
-      --bg: #0b0d0f;
+      --bg: #0a0c0e;
       --surface: #121518;
-      --border: #24292f;
+      --surface-2: #181c20;
+      --border: #23282e;
+      --border-strong: #313840;
       --text: #f4f5f7;
-      --muted: #8b949e;
+      --muted: #939ca6;
+      --dim: #6f7882;
       --accent: #82e600;
+      --accent-soft: rgba(130, 230, 0, 0.11);
+      --amber: #e3b341;
+      --amber-soft: rgba(227, 179, 65, 0.1);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
+
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(900px 420px at 50% -120px, rgba(130, 230, 0, 0.08), transparent 68%),
+        var(--bg);
       color: var(--text);
-      line-height: 1.55;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap {
-      max-width: 920px;
+
+    a { color: inherit; }
+    .container {
+      width: 100%;
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 48px 20px 64px;
+      padding: 0 22px;
     }
-    header {
-      text-align: center;
-      margin-bottom: 36px;
+
+    /* Sticky minimal top nav */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(10, 12, 14, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
-    .logo {
-      width: 64px;
-      height: 64px;
-      margin-bottom: 14px;
-    }
-    h1 {
-      margin: 0 0 8px;
-      font-size: clamp(28px, 5vw, 40px);
-      letter-spacing: -0.025em;
-    }
-    .tag {
-      margin: 0 0 22px;
-      color: var(--muted);
-      font-size: 17px;
-    }
-    .actions {
+    .nav-inner {
+      height: 58px;
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
       gap: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14.5px;
+      letter-spacing: -0.01em;
+    }
+    .brand img { width: 26px; height: 26px; display: block; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .nav-links a {
+      text-decoration: none;
+      transition: color 0.14s var(--ease);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      padding: 6px 12px;
+      border-radius: 7px;
+      background: var(--text);
+      color: #0a0c0e !important;
+      font-weight: 600;
+      font-size: 13px;
+      transition: opacity 0.14s var(--ease), transform 0.14s var(--ease);
+    }
+    .nav-cta:hover { opacity: 0.92; }
+    .nav-cta:active { transform: scale(0.96); }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 38px;
+      text-align: center;
+    }
+    .hero-title {
+      margin: 0 auto 14px;
+      max-width: 720px;
+      font-size: clamp(32px, 5.4vw, 52px);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+    }
+    .hero-sub {
+      margin: 0 auto 26px;
+      max-width: 580px;
+      font-size: 16.5px;
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+    .hero-actions {
+      display: flex;
       justify-content: center;
       flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
     }
     .btn {
-      display: inline-block;
-      padding: 10px 18px;
-      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: var(--radius-sm);
       font-size: 14px;
       font-weight: 600;
       text-decoration: none;
-      border: 1px solid var(--border);
-      color: var(--text);
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
       background: var(--surface);
+      color: var(--text);
+      transition: background 0.14s var(--ease), border-color 0.14s var(--ease), transform 0.12s var(--ease);
     }
-    .btn.primary {
+    .btn:hover { background: var(--surface-2); border-color: #414a54; }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
       background: var(--accent);
-      color: #0b0d0f;
       border-color: var(--accent);
+      color: #0a0c0e;
     }
-    .btn:hover { filter: brightness(1.06); }
-    .hero {
-      width: 100%;
-      border-radius: 12px;
+    .btn-primary:hover { background: #8ff014; border-color: #8ff014; }
+    .meta-strip {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      font-size: 12.5px;
+      color: var(--dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Interactive Screenshot Showcase */
+    .showcase {
+      padding: 12px 0 72px;
+    }
+    .shot-tabs {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .shot-tab {
+      appearance: none;
       border: 1px solid var(--border);
-      display: block;
-      margin-bottom: 36px;
+      background: var(--surface);
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.14s var(--ease), border-color 0.14s var(--ease), background 0.14s var(--ease), transform 0.12s var(--ease);
     }
-    .grid {
+    .shot-tab:hover { color: var(--text); border-color: var(--border-strong); }
+    .shot-tab:active { transform: scale(0.96); }
+    .shot-tab[aria-selected="true"] {
+      color: #0a0c0e;
+      background: var(--text);
+      border-color: var(--text);
+    }
+    .shot-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
+    }
+    .shot-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      transition: opacity 0.2s var(--ease);
+    }
+    .shot-caption {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Section scaffold */
+    section.block {
+      padding: 58px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .sec-head {
+      margin-bottom: 28px;
+    }
+    .sec-head h2 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3vw, 29px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+    .sec-head p {
+      margin: 0;
+      max-width: 620px;
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+
+    /* Stat strip */
+    .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-      margin-bottom: 36px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .stat b {
+      display: block;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .stat span {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Bento feature grid */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
     }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px 18px;
+      border-radius: var(--radius);
+      padding: 18px;
     }
-    .card h2 {
+    .card h3 {
       margin: 0 0 6px;
       font-size: 15px;
+      font-weight: 600;
     }
     .card p {
       margin: 0;
       font-size: 13.5px;
       color: var(--muted);
+      text-wrap: pretty;
     }
-    footer {
-      border-top: 1px solid var(--border);
-      padding-top: 18px;
+
+    /* Install switcher */
+    .install-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .install-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .install-tab {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
       color: var(--muted);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 12px 18px;
+      cursor: pointer;
+      transition: color 0.14s var(--ease), border-color 0.14s var(--ease);
+    }
+    .install-tab:hover { color: var(--text); }
+    .install-tab[aria-selected="true"] {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+    .install-panel {
+      padding: 18px 20px;
+      position: relative;
+    }
+    .install-panel pre {
+      margin: 0;
+      font-family: var(--mono);
       font-size: 13px;
+      line-height: 1.65;
+      color: #d8e0e6;
+      overflow-x: auto;
+      padding-right: 76px;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--muted);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.12s var(--ease), border-color 0.12s var(--ease), transform 0.12s var(--ease);
+    }
+    .copy-btn:hover { color: var(--text); border-color: #46505a; }
+    .copy-btn:active { transform: scale(0.96); }
+    .install-note {
+      padding: 10px 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.015);
+    }
+    .install-note a { color: var(--text); }
+
+    /* Interactive 66-model finder */
+    .compat-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .search-input {
+      flex: 1 1 240px;
+      height: 40px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 16px;
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-pill {
+      appearance: none;
+      height: 40px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: color 0.14s var(--ease), border-color 0.14s var(--ease), background 0.14s var(--ease);
+    }
+    .filter-pill[aria-pressed="true"] {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .model-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .model-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .model-top {
       display: flex;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
+      align-items: center;
+      gap: 8px;
     }
-    footer a { color: var(--text); text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
+    .model-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .model-meta {
+      font-size: 11.5px;
+      color: var(--dim);
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--accent-soft); color: var(--accent); }
+    .badge-cat { background: rgba(255, 255, 255, 0.06); color: var(--muted); }
+    .compat-foot {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .compat-foot a { color: var(--text); }
+
+    /* FAQ */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .faq-item h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .faq-item p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 28px 0 42px;
+      color: var(--dim);
+      font-size: 13px;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer-links a {
+      text-decoration: none;
+      color: var(--muted);
+    }
+    .footer-links a:hover { color: var(--text); }
+
+    @media (max-width: 820px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .features { grid-template-columns: repeat(2, 1fr); }
+      .faq-grid { grid-template-columns: 1fr; }
+      .nav-links a:not(.nav-cta) { display: none; }
+    }
+    @media (max-width: 520px) {
+      .features { grid-template-columns: 1fr; }
+      .hero { padding-top: 44px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <img class="logo" src="https://raw.githubusercontent.com/0xKernelEclipse/oraimo-sound-desktop/main/ui/icons-app/osd-stencil.svg" alt="OSD">
-      <h1>Oraimo Sound Desktop</h1>
-      <p class="tag">Your Oraimo devices. Beyond the official app.<br>Native desktop controls for Windows, Linux, and macOS — no Android emulator.</p>
-      <div class="actions">
-        <a class="btn primary" href="https://github.com/0xKernelEclipse/oraimo-sound-desktop/releases/latest">Download latest release</a>
-        <a class="btn" href="https://github.com/0xKernelEclipse/oraimo-sound-desktop">View on GitHub</a>
-        <a class="btn" href="https://github.com/0xKernelEclipse/oraimo-sound-desktop/issues/new?template=device_compatibility.yml">Report your model</a>
+  <nav class="nav" aria-label="Primary">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <img src="https://raw.githubusercontent.com/0xKernelEclipse/oraimo-sound-desktop/main/ui/icons-app/osd-stencil.svg" alt="OSD logo">
+        <span>Oraimo Sound Desktop</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <a href="#compatibility">Models</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/0xKernelEclipse/oraimo-sound-desktop">GitHub</a>
+        <a class="nav-cta" href="https://github.com/0xKernelEclipse/oraimo-sound-desktop/releases/latest">Download v1.1.0</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="top" class="container">
+    <header class="hero">
+      <h1 class="hero-title">Your Oraimo devices. Beyond the official app.</h1>
+      <p class="hero-sub">Control ANC, custom EQ, Game Mode, Sound360, and touch gestures natively on Windows, Linux, and macOS over Bluetooth SPP. No Android emulator, no account, zero telemetry.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://github.com/0xKernelEclipse/oraimo-sound-desktop/releases/latest">Download v1.1.0 (Beta)</a>
+        <a class="btn" href="https://github.com/0xKernelEclipse/oraimo-sound-desktop">View Source</a>
+        <a class="btn" href="https://github.com/0xKernelEclipse/oraimo-sound-desktop/issues/new?template=device_compatibility.yml">Report Your Model</a>
+      </div>
+      <div class="meta-strip">
+        <span>Windows · Linux · macOS</span>
+        <span>Python 3.11+ &amp; Windows .exe</span>
+        <span>MIT Source Code</span>
+        <span>Loopback-only 127.0.0.1</span>
       </div>
     </header>
 
-    <img class="hero" src="screenshots/home-anc.png" alt="Oraimo Sound Desktop showing SpaceBuds Neo+, battery levels, and Noise Control">
-
-    <section class="grid">
-      <div class="card">
-        <h2>Hardware-verified controls</h2>
-        <p>ANC, Transparency, Game Mode, Sound360, battery monitoring, and touch gesture remapping — every toggle reads back from the earbuds directly.</p>
+    <section class="showcase" aria-label="App screenshots">
+      <div class="shot-tabs" role="tablist" aria-label="Preview screens">
+        <button class="shot-tab" role="tab" aria-selected="true" data-src="screenshots/home-anc.png" data-caption="Control Panel: open-case SpaceBuds Neo+ view with live L/R/Case battery and ANC controls.">Control Panel</button>
+        <button class="shot-tab" role="tab" aria-selected="false" data-src="screenshots/equalizer.png" data-caption="Equalizer: HavyBass curve, 5 custom slots per physical device, Hidden/Tahsan mode 7, and SpaceBox presets.">Equalizer</button>
+        <button class="shot-tab" role="tab" aria-selected="false" data-src="screenshots/studio-themes.png" data-caption="Studio: Oraimo Legacy plus 5 built-in themes, share codes, and 7 selectable app icons.">Themes &amp; Icons</button>
+        <button class="shot-tab" role="tab" aria-selected="false" data-src="screenshots/developer-tools.png" data-caption="Developer Tools: live JieLi RCSP and Bluetrum AB Mate packet inspector, diagnostics, and raw console.">Developer Tools</button>
+        <button class="shot-tab" role="tab" aria-selected="false" data-src="screenshots/firmware-warning.png" data-caption="Firmware Safety: minimal experimental confirmation dialog with optional redacted high-verbosity debug log.">Firmware Safety</button>
       </div>
-      <div class="card">
-        <h2>Custom EQ &amp; presets</h2>
-        <p>Native presets, 5 custom curves per physical device, Hidden/Tahsan mode 7, and Exclusive SpaceBox presets on every model.</p>
-      </div>
-      <div class="card">
-        <h2>Studio &amp; automation</h2>
-        <p>Themes, 7 selectable app icons, Smart Profiles, WHEN/IF/THEN hooks, a live RCSP/AB Mate packet inspector, and oraimo-cli.</p>
-      </div>
-      <div class="card">
-        <h2>Local-only &amp; open source</h2>
-        <p>MIT-licensed Python code, strict loopback-only 127.0.0.1 server, zero telemetry, and no cloud account required.</p>
+      <div class="shot-frame">
+        <img id="shotImg" src="screenshots/home-anc.png" alt="Oraimo Sound Desktop control panel showing SpaceBuds Neo+, battery levels, and Noise Control">
+        <div class="shot-caption">
+          <span id="shotCap">Control Panel: open-case SpaceBuds Neo+ view with live L/R/Case battery and ANC controls.</span>
+          <span>Live hardware readback</span>
+        </div>
       </div>
     </section>
 
-    <footer>
-      <span>Unofficial community project · Not affiliated with oraimo or Transsion.</span>
-      <span>
-        <a href="https://github.com/0xKernelEclipse/oraimo-sound-desktop">GitHub</a> ·
-        <a href="https://github.com/0xKernelEclipse/oraimo-sound-desktop/releases">Releases</a> ·
+    <section id="features" class="block">
+      <div class="sec-head">
+        <h2>Built for desktop workflows</h2>
+        <p>Every toggle reads state straight back from your earbuds before updating the screen, so the UI never fakes a setting.</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b>66</b><span>Catalog models (JL &amp; BT)</span></div>
+        <div class="stat"><b>2</b><span>Native protocols (RCSP &amp; AB Mate)</span></div>
+        <div class="stat"><b>7</b><span>Selectable app icons</span></div>
+        <div class="stat"><b>146</b><span>Hardening tests passing</span></div>
+      </div>
+
+      <div class="features">
+        <div class="card">
+          <h3>ANC, Game Mode &amp; Sound360</h3>
+          <p>Switch Noise Cancellation, Transparency, Off, Game Mode, spatial audio, dual-device, and Find Device with readback verification.</p>
+        </div>
+        <div class="card">
+          <h3>Per-device Custom EQ</h3>
+          <p>Native presets, up to 5 custom curves stored per physical MAC, Hidden/Tahsan mode 7, and Exclusive SpaceBox presets on every device.</p>
+        </div>
+        <div class="card">
+          <h3>Touch gesture remapping</h3>
+          <p>Configure per-ear modes (None, Music, Volume) and individual tap gestures directly from your desk without opening your phone.</p>
+        </div>
+        <div class="card">
+          <h3>Themes &amp; App Icons</h3>
+          <p>Ships with Oraimo Legacy (default), 5 built-in themes, custom JSON/share-code themes, and 7 selectable favicons including official and OSD marks.</p>
+        </div>
+        <div class="card">
+          <h3>Smart Profiles &amp; Hooks</h3>
+          <p>Bundle ANC, EQ, and Game Mode into one-click profiles and trigger them automatically with local WHEN/IF/THEN automation rules.</p>
+        </div>
+        <div class="card">
+          <h3>CLI &amp; Packet Inspector</h3>
+          <p>Script everything with oraimo-cli, watch live TX/RX/NOTIFY frames, check battery drain, or run the optional tray companion with hotkeys.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" class="block">
+      <div class="sec-head">
+        <h2>Install in under a minute</h2>
+        <p>Pair your earbuds with your OS first and close the phone app (Bluetooth SPP only allows one connection at a time).</p>
+      </div>
+
+      <div class="install-box">
+        <div class="install-tabs" role="tablist" aria-label="Operating system">
+          <button class="install-tab" role="tab" aria-selected="true" data-os="win">Windows</button>
+          <button class="install-tab" role="tab" aria-selected="false" data-os="linux">Linux</button>
+          <button class="install-tab" role="tab" aria-selected="false" data-os="mac">macOS</button>
+        </div>
+        <div class="install-panel">
+          <button class="copy-btn" id="copyCmd" type="button">Copy</button>
+          <pre id="installCode">git clone https://github.com/0xKernelEclipse/oraimo-sound-desktop.git
+cd oraimo-sound-desktop
+python -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt -c constraints.txt
+python server.py</pre>
+        </div>
+        <div class="install-note" id="installNote">
+          Prefer no Python setup? Grab the standalone Windows x64 <code>.exe</code> from <a href="https://github.com/0xKernelEclipse/oraimo-sound-desktop/releases/latest">GitHub Releases</a>.
+        </div>
+      </div>
+    </section>
+
+    <section id="compatibility" class="block">
+      <div class="sec-head">
+        <h2>Search all 66 catalog models</h2>
+        <p>Honest verification status: only SpaceBuds Neo+ (3231) is live-verified on hardware so far. Other entries are protocol-ready and waiting for community test reports.</p>
+      </div>
+
+      <div class="compat-controls">
+        <input class="search-input" id="modelSearch" type="search" placeholder="Search model name or device_type (e.g. Neo+, FreePods, SpaceBox)..." aria-label="Search oraimo models">
+        <div class="filter-row" role="group" aria-label="Filter models">
+          <button class="filter-pill" type="button" data-filter="all" aria-pressed="true">All (66)</button>
+          <button class="filter-pill" type="button" data-filter="JL" aria-pressed="false">JieLi</button>
+          <button class="filter-pill" type="button" data-filter="BT" aria-pressed="false">Bluetrum</button>
+          <button class="filter-pill" type="button" data-filter="speaker" aria-pressed="false">Speakers</button>
+        </div>
+      </div>
+
+      <div class="model-list" id="modelList" aria-live="polite">
+        <div class="model-item">
+          <div class="model-top">
+            <span class="model-name">oraimo SpaceBuds Neo+</span>
+            <span class="badge badge-ok">Verified</span>
+          </div>
+          <span class="model-meta">type 3231 · JL · in_ear</span>
+        </div>
+      </div>
+      <p class="compat-foot" id="compatFoot">Loading full catalog... Own one of these? <a href="https://github.com/0xKernelEclipse/oraimo-sound-desktop/issues/new?template=device_compatibility.yml">Submit a compatibility report</a>.</p>
+    </section>
+
+    <section id="faq" class="block">
+      <div class="sec-head">
+        <h2>Common questions</h2>
+        <p>Direct answers about platform support, equalizer controls, verification, and safety.</p>
+      </div>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h3>Is there an official oraimo Sound app for PC?</h3>
+          <p>No. oraimo only publishes the app for Android and iOS. OSD is an unofficial open-source desktop client that connects natively over Bluetooth SPP on Windows, Linux, and macOS without an emulator.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How do I use the oraimo equalizer on Windows?</h3>
+          <p>Pair your earbuds, close the mobile app, launch OSD (executable or Python), and open Equalizer. You get native presets, 5 custom curves per physical unit, and Exclusive SpaceBox presets.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Why are most catalog models marked "Catalog"?</h3>
+          <p>Only SpaceBuds Neo+ (3231) is physically on my desk for live verification. Both JieLi RCSP and Bluetrum AB Mate protocols are implemented and covered by scripted tests, waiting for community reports.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Should I flash firmware from OSD?</h3>
+          <p>Live desktop flashing is experimental and not yet verified on real hardware. Single-backup JieLi layouts are hard-blocked. Use the official phone app when guaranteed recovery matters.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>Unofficial community project. Not affiliated with oraimo or Transsion. MIT code license.</span>
+      <div class="footer-links">
+        <a href="https://github.com/0xKernelEclipse/oraimo-sound-desktop">GitHub</a>
+        <a href="https://github.com/0xKernelEclipse/oraimo-sound-desktop/releases">Releases</a>
         <a href="https://github.com/0xKernelEclipse/oraimo-sound-desktop/blob/main/SECURITY.md">Security</a>
-      </span>
-    </footer>
-  </div>
+        <a href="https://github.com/0xKernelEclipse/oraimo-sound-desktop/blob/main/PROVENANCE.md">Provenance</a>
+        <a href="llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      // Screenshot tabs
+      const shotImg = document.getElementById("shotImg");
+      const shotCap = document.getElementById("shotCap");
+      document.querySelectorAll(".shot-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".shot-tab").forEach((b) => b.setAttribute("aria-selected", "false"));
+          btn.setAttribute("aria-selected", "true");
+          shotImg.style.opacity = "0.35";
+          const nextSrc = btn.dataset.src;
+          const nextCap = btn.dataset.caption;
+          const nextAlt = btn.textContent.trim();
+          const preload = new Image();
+          preload.onload = () => {
+            shotImg.src = nextSrc;
+            shotImg.alt = `Oraimo Sound Desktop: ${nextAlt}`;
+            shotCap.textContent = nextCap;
+            shotImg.style.opacity = "1";
+          };
+          preload.src = nextSrc;
+        });
+      });
+
+      // Install tabs + copy button
+      const SNIPPETS = {
+        win: {
+          code: `git clone https://github.com/0xKernelEclipse/oraimo-sound-desktop.git\ncd oraimo-sound-desktop\npython -m venv .venv\n.venv\\Scripts\\activate\npython -m pip install -r requirements.txt -c constraints.txt\npython server.py`,
+          note: 'Prefer no Python setup? Grab the standalone Windows x64 <code>.exe</code> from <a href="https://github.com/0xKernelEclipse/oraimo-sound-desktop/releases/latest">GitHub Releases</a>.',
+        },
+        linux: {
+          code: `git clone https://github.com/0xKernelEclipse/oraimo-sound-desktop.git\ncd oraimo-sound-desktop\npython3 -m venv .venv\nsource .venv/bin/activate\npython -m pip install -r requirements.txt -c constraints.txt\npython server.py /dev/rfcomm0`,
+          note: 'Also works via native <code>AF_BLUETOOTH</code> / <code>BTPROTO_RFCOMM</code> when auto-detecting paired devices.',
+        },
+        mac: {
+          code: `git clone https://github.com/0xKernelEclipse/oraimo-sound-desktop.git\ncd oraimo-sound-desktop\npython3 -m venv .venv\nsource .venv/bin/activate\npython -m pip install -r requirements.txt -c constraints.txt\npython server.py`,
+          note: 'Pass your paired serial device (for example <code>/dev/cu.*</code>) if auto-detection skips it.',
+        },
+      };
+      const installCode = document.getElementById("installCode");
+      const installNote = document.getElementById("installNote");
+      const copyBtn = document.getElementById("copyCmd");
+      document.querySelectorAll(".install-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".install-tab").forEach((b) => b.setAttribute("aria-selected", "false"));
+          btn.setAttribute("aria-selected", "true");
+          const entry = SNIPPETS[btn.dataset.os];
+          installCode.textContent = entry.code;
+          installNote.innerHTML = entry.note;
+        });
+      });
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(installCode.textContent);
+          copyBtn.textContent = "Copied";
+          setTimeout(() => { copyBtn.textContent = "Copy"; }, 1400);
+        } catch {
+          copyBtn.textContent = "Select & Copy";
+        }
+      });
+
+      // Interactive 66-model catalog finder
+      const listEl = document.getElementById("modelList");
+      const footEl = document.getElementById("compatFoot");
+      const searchEl = document.getElementById("modelSearch");
+      let models = [];
+      let activeFilter = "all";
+
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      function renderModels() {
+        const q = searchEl.value.trim().toLowerCase();
+        const filtered = models.filter((m) => {
+          if (activeFilter === "JL" && m.chip !== "JL") return false;
+          if (activeFilter === "BT" && m.chip !== "BT") return false;
+          if (activeFilter === "speaker" && m.form !== "speaker") return false;
+          if (!q) return true;
+          return m.name.toLowerCase().includes(q) || String(m.device_type).includes(q) || m.chip.toLowerCase().includes(q);
+        });
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="model-item"><span class="model-name">No matching models</span><span class="model-meta">Try searching Neo, FreePods, or SpaceBox</span></div>';
+        } else {
+          listEl.innerHTML = filtered.map((m) => {
+            const ok = m.status === "verified";
+            return `<div class="model-item">
+              <div class="model-top">
+                <span class="model-name" title="${esc(m.name)}">${esc(m.name)}</span>
+                <span class="badge ${ok ? "badge-ok" : "badge-cat"}">${ok ? "Verified" : "Catalog"}</span>
+              </div>
+              <span class="model-meta">type ${esc(m.device_type)} · ${esc(m.chip)} · ${esc(m.form)}</span>
+            </div>`;
+          }).join("");
+        }
+        footEl.innerHTML = `Showing ${filtered.length} of ${models.length} models. Own one of these? <a href="https://github.com/0xKernelEclipse/oraimo-sound-desktop/issues/new?template=device_compatibility.yml">Submit a compatibility report</a>.`;
+      }
+
+      fetch("catalog.json")
+        .then((r) => r.json())
+        .then((data) => {
+          if (Array.isArray(data)) {
+            models = data;
+            // Sort verified first, then alphabetical
+            models.sort((a, b) => (a.status === "verified" ? -1 : b.status === "verified" ? 1 : a.name.localeCompare(b.name)));
+            renderModels();
+          }
+        })
+        .catch(() => {
+          footEl.innerHTML = 'See all 66 models inside the app or <a href="https://github.com/0xKernelEclipse/oraimo-sound-desktop/blob/main/catalog.py">catalog.py</a>.';
+        });
+
+      searchEl.addEventListener("input", renderModels);
+      document.querySelectorAll(".filter-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeFilter = btn.dataset.filter;
+          document.querySelectorAll(".filter-pill").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          renderModels();
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
