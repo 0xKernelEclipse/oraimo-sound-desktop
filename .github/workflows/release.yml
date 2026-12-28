@@ -160,7 +160,7 @@ jobs:
           path: dist/*.exe
 
   build-linux:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 25
 
     steps:
@@ -230,7 +230,8 @@ jobs:
 
       - name: Build macOS .app bundle and oraimo-cli
         run: |
-          ver="v$(python -c 'import version; print(version.__version__)')"
+          raw_ver="$(python -c 'import version; print(version.__version__)')"
+          ver="v${raw_ver}"
           pyinstaller --noconfirm --clean --windowed \
             --name "OraimoSoundDesktop" \
             --add-data "ui:ui" \
@@ -243,6 +244,9 @@ jobs:
             --hidden-import studio \
             --hidden-import transport \
             server.py
+
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${raw_ver}" "dist/OraimoSoundDesktop.app/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${raw_ver}" "dist/OraimoSoundDesktop.app/Contents/Info.plist"
 
           pyinstaller --noconfirm --clean --onefile \
             --name "oraimo-cli-${ver}-macos" \
@@ -282,6 +286,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          prerelease: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
           files: |
             release-files/*
