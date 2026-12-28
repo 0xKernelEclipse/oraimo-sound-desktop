@@ -3063,7 +3063,7 @@ class UiStaticInvariantTests(unittest.TestCase):
         self.assertIn('initStep("icons", hydrateIcons)', self.app_js)
         self.assertIn('initStep("variant assets", applyVariantAssets)', self.app_js)
         self.assertIn('initStep("route", () => activate(routeFromHash()))', self.app_js)
-        self.assertIn("pollTimer = setInterval(() => initStep(\"poll\", refreshState), 2500);", self.app_js)
+        self.assertIn('pollTimer = setInterval(() => initStep("poll", refreshState), pollIntervalMs);', self.app_js)
         self.assertGreaterEqual(self.app_js.count("initStep("), 8)
 
     def test_blur_up_images_fallbacks_and_css(self):
@@ -4793,6 +4793,102 @@ class OtaAuditAndExperimentalModalTests(unittest.TestCase):
         self.assertIn('id="confirmFwUpgrade" type="button" disabled', html)
         self.assertIn('id="fwAuditDownloadBtn"', html)
         self.assertIn("debug_audit: Boolean(debugAudit)", app_js)
+
+
+class AuditRegressionBugFixTests(unittest.TestCase):
+    def test_bt_keys_list_includes_names_and_correct_gesture_order(self):
+        ctrl = server.Controller.__new__(server.Controller)
+
+        class _FakeBtDev:
+            def read_state(self):
+                return {
+                    "keys": {
+                        "L": {"1x": 0, "2x": 7, "3x": 4, "long": 9},
+                        "R": {"1x": 1, "2x": 8, "3x": 3, "long": 5},
+                    }
+                }
+
+        rows = ctrl._bt_keys_list(_FakeBtDev())
+        self.assertEqual(len(rows), 8)
+        left = {r["gesture"]: r for r in rows if r["ear"] == 1}
+        self.assertEqual([left[g]["action"] for g in (1, 2, 3, 4)], [0, 7, 4, 9])
+        for row in rows:
+            self.assertIsInstance(row.get("gesture_name"), str)
+            self.assertIsInstance(row.get("action_name"), str)
+            self.assertTrue(row["action_name"])
+        # key_mode_of inspects gesture 2 (2x): L has 2x=7 (None=0), NOT long=9 (Volume=2)
+        self.assertEqual(server.key_mode_of(rows, 1), 0)
+        # R has 2x=8; verify Music control when 2x=5
+        rows_music = [{**r, "action": 5} if (r["ear"] == 1 and r["gesture"] == 2) else r for r in rows]
+        self.assertEqual(server.key_mode_of(rows_music, 1), 1)
+
+    def test_battery_tracker_tiny_drain_no_zero_division(self):
+        tracker = studio.BatteryTracker()
+        tracker._samples.clear()
+        tracker._samples.append({"ts": 1000.0, "left": 100, "right": 100, "case": None})
+        tracker._samples.append({"ts": 1000.0 + 12 * 3600.0, "left": 100, "right": 99, "case": None})
+        s = tracker.summary()
+        self.assertEqual(s["drain_per_hour"], 0.0)
+        self.assertIsNone(s["est_hours_left"])
+
+    def test_dev_mode_enforced_and_unknown_profile_returns_404(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fake = _CliRealController(pathlib.Path(tmp))
+            fake.settings.update({"dev_mode": False})
+
+            def _missing_profile(pid):
+                raise server.DeviceError(f"Profile '{pid}' not found")
+
+            fake.apply_profile = _missing_profile  # type: ignore[method-assign]
+
+            class QuietHandler(server.Handler):
+                def log_message(self, fmt, *args):
+                    pass
+
+            QuietHandler.controller = fake  # type: ignore[attr-defined]
+            httpd = ThreadingHTTPServer(("127.0.0.1", 0), QuietHandler)
+            thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+            thread.start()
+            try:
+                import urllib.error
+                import urllib.request
+
+                port = httpd.server_address[1]
+                for path in ("/api/dev/packets", "/api/dev/diagnostics"):
+                    with self.assertRaises(urllib.error.HTTPError) as ctx:
+                        urllib.request.urlopen(f"http://127.0.0.1:{port}{path}")
+                    self.assertEqual(ctx.exception.code, 403)
+                    ctx.exception.close()
+
+                for path, body in (
+                    ("/api/dev/packets/clear", b"{}"),
+                    ("/api/dev/command", b'{"opcode":"0x03","payload":""}'),
+                ):
+                    req = urllib.request.Request(
+                        f"http://127.0.0.1:{port}{path}",
+                        data=body,
+                        headers={"Content-Type": "application/json"},
+                        method="POST",
+                    )
+                    with self.assertRaises(urllib.error.HTTPError) as ctx:
+                        urllib.request.urlopen(req)
+                    self.assertEqual(ctx.exception.code, 403)
+                    ctx.exception.close()
+
+                req = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/api/profiles/apply",
+                    data=b'{"id":"does-not-exist"}',
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    urllib.request.urlopen(req)
+                self.assertEqual(ctx.exception.code, 404)
+                ctx.exception.close()
+            finally:
+                httpd.shutdown()
+                httpd.server_close()
+                thread.join(timeout=5)
 
 
 if __name__ == "__main__":

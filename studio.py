@@ -1113,7 +1113,8 @@ class BatteryTracker:
                 drop = (sum(vals_0) / len(vals_0)) - (sum(vals_1) / len(vals_1))
                 if drop > 0:
                     drain_per_hour = round(drop / dt_hours, 1)
-                    est_hours = round((min(vals_1) / drain_per_hour), 1)
+                    if drain_per_hour > 0:
+                        est_hours = round((min(vals_1) / drain_per_hour), 1)
         return {
             "samples": samples[-40:],
             "imbalance": imbalance,

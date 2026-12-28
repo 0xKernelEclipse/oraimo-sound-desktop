@@ -36,6 +36,7 @@ from jl_rcsp import (
     EQ_PREMIUM_MODE,
     KEY_ACTION_NAMES,
     KEY_CONTROL_MODES,
+    KEY_GESTURE_NAMES,
     SpaceBuds,
     key_mode_functions,
     key_mode_of,
@@ -586,7 +587,9 @@ class Controller:
         if action == "apply_profile":
             res = self.apply_profile(str(value))
             return f"Applied profile '{res.get('profile', {}).get('name', value)}'"
-        return f"Notified: {value or 'Hook triggered'}"
+        if not self.settings.get().get("notifications", True):
+            return "Notifications disabled in Settings"
+        return f"Notification logged: {value or 'Hook triggered'} (native OS toast not yet supported)"
 
     def run_hook(self, hook: dict, reason: str = "manual") -> dict:
         previous = self._in_hook
@@ -885,11 +888,19 @@ class Controller:
     def _bt_keys_list(self, dev) -> list[dict]:
         raw = dev.read_state()["keys"]
         entries: list[dict] = []
-        gesture_map = {"1x": 1, "long": 2, "2x": 3, "3x": 4}
+        # Match UI GESTURE_TITLES order: 1=Single, 2=Double, 3=Triple, 4=Long.
+        gesture_map = (("1x", 1), ("2x", 2), ("3x", 3), ("long", 4))
         for ear_idx, side in ((1, "L"), (2, "R")):
-            for gname, gcode in gesture_map.items():
-                if gcode in (1, 2, 3):  # core 3 rows matching UI + tests
-                    entries.append({"ear": ear_idx, "gesture": gcode, "action": raw.get(side, {}).get(gname, 0)})
+            side_map = raw.get(side, {}) if isinstance(raw, dict) else {}
+            for gname, gcode in gesture_map:
+                action_code = side_map.get(gname, 0)
+                entries.append({
+                    "ear": ear_idx,
+                    "gesture": gcode,
+                    "gesture_name": KEY_GESTURE_NAMES.get(gcode, f"Gesture {gcode}"),
+                    "action": action_code,
+                    "action_name": KEY_ACTION_NAMES.get(action_code, "None"),
+                })
         return entries
 
     def keys(self) -> dict:
@@ -908,7 +919,7 @@ class Controller:
         def action(dev):
             if self._is_bt(dev):
                 side = "L" if ear == 1 else "R"
-                tap = {1: "1x", 2: "long", 3: "2x", 4: "3x"}.get(gesture, "1x")
+                tap = {1: "1x", 2: "2x", 3: "3x", 4: "long"}.get(gesture, "1x")
                 dev.set_key(side, tap, action_code)
                 return {"keys": self._bt_keys_list(dev), "actions": KEY_ACTION_NAMES}
             return {"keys": dev.set_key(ear, gesture, action_code), "actions": KEY_ACTION_NAMES}
@@ -1269,7 +1280,10 @@ class Handler(SimpleHTTPRequestHandler):
         except Exception:  # noqa: BLE001 - logging must never break a request
             message = str(fmt)
         if "/api/" in message:
-            sys.stderr.write(f"  {time.strftime('%H:%M:%S')} {message}\n")
+            try:
+                sys.stderr.write(f"  {time.strftime('%H:%M:%S')} {message}\n")
+            except OSError:
+                pass
 
     # -- helpers ---------------------------------------------------------
 
@@ -1495,6 +1509,9 @@ class Handler(SimpleHTTPRequestHandler):
             })
             return
         if route == "/api/dev/packets":
+            if not self.controller.settings.get().get("dev_mode", True):
+                self._json({"ok": False, "error": "Developer Mode is disabled in Settings"}, 403)
+                return
             raw_since = qs.get("since", ["0"])[0] or "0"
             try:
                 since = int(raw_since)
@@ -1507,6 +1524,9 @@ class Handler(SimpleHTTPRequestHandler):
             self._json({"ok": True, "packets": studio.PACKET_LOG.list(since_id=since)})
             return
         if route == "/api/dev/diagnostics":
+            if not self.controller.settings.get().get("dev_mode", True):
+                self._json({"ok": False, "error": "Developer Mode is disabled in Settings"}, 403)
+                return
             self._json(self.controller.dev_diagnostics())
             return
         if route == "/api/battery/intelligence":
@@ -1768,7 +1788,13 @@ class Handler(SimpleHTTPRequestHandler):
                 self._json({"ok": True, "profile": saved, "profiles": self.controller.profiles.list()})
                 return
             if route == "/api/profiles/apply":
-                self._json(self.controller.apply_profile(str(payload.get("id") or "")))
+                try:
+                    self._json(self.controller.apply_profile(str(payload.get("id") or "")))
+                except DeviceError as exc:
+                    if "not found" in str(exc).lower():
+                        self._json({"ok": False, "error": str(exc)}, 404)
+                    else:
+                        raise
                 return
             if route == "/api/profiles/delete":
                 ok = self.controller.profiles.delete(str(payload.get("id") or ""))
@@ -1796,10 +1822,16 @@ class Handler(SimpleHTTPRequestHandler):
                 self._json({"ok": True, "logs": []})
                 return
             if route == "/api/dev/packets/clear":
+                if not self.controller.settings.get().get("dev_mode", True):
+                    self._json({"ok": False, "error": "Developer Mode is disabled in Settings"}, 403)
+                    return
                 studio.PACKET_LOG.clear()
                 self._json({"ok": True, "packets": []})
                 return
             if route == "/api/dev/command":
+                if not self.controller.settings.get().get("dev_mode", True):
+                    self._json({"ok": False, "error": "Developer Mode is disabled in Settings"}, 403)
+                    return
                 raw_op = payload.get("opcode")
                 try:
                     if isinstance(raw_op, bool):

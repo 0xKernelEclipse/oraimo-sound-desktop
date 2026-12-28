@@ -975,6 +975,9 @@ function activate(name) {
   window.scrollTo(0, 0);
 
   try {
+    if (window.Studio && typeof window.Studio.onLeave === "function" && name !== "dev") {
+      window.Studio.onLeave();
+    }
     if (name === "devices" || name === "my-devices") {
       renderDevicesTab();
       refreshState();
@@ -2219,12 +2222,14 @@ function renderKeys() {
   } else {
     els.keyRows.innerHTML = rows.map((k, i) => {
       const [w, h] = GESTURE_SIZES[ear][k.gesture] || GESTURE_SIZES[ear][1];
+      const gLabel = GESTURE_TITLES[ear][k.gesture] || k.gesture_name || `Gesture ${k.gesture}`;
+      const aLabel = String(k.action_name ?? state.actions[String(k.action)] ?? "None").trimEnd();
       return `${i ? '<div class="key-divider"></div>' : ""}
       <div class="keyrow">
         <span class="gesture-icon" style="width:${w}px;height:${h}px">${icon("gesture", ear, k.gesture)}</span>
         <span class="keytext">
-          <b>${GESTURE_TITLES[ear][k.gesture] || k.gesture_name}</b>
-          <em>${k.action_name.trimEnd()}</em>
+          <b>${esc(gLabel)}</b>
+          <em>${esc(aLabel)}</em>
         </span>
       </div>`;
     }).join("");
@@ -3028,7 +3033,18 @@ async function loadAppVersion() {
   }
 }
 
+let pollIntervalMs = 2500;
+function setPollInterval(ms) {
+  const clamped = Math.max(1000, Math.min(15000, Math.round(Number(ms) || 2500)));
+  if (clamped === pollIntervalMs && pollTimer) return clamped;
+  pollIntervalMs = clamped;
+  clearInterval(pollTimer);
+  pollTimer = setInterval(() => initStep("poll", refreshState), pollIntervalMs);
+  return clamped;
+}
+
 window.navigate = navigate;
+window.setPollInterval = setPollInterval;
 initStep("image resilience", installImageResilience);
 initStep("icons", hydrateIcons);
 initStep("variant assets", applyVariantAssets);
@@ -3036,5 +3052,5 @@ initStep("language", () => applyLanguage(state.savedLang));
 initStep("sliders", buildSliders);
 initStep("version", loadAppVersion);
 initStep("route", () => activate(routeFromHash()));
-pollTimer = setInterval(() => initStep("poll", refreshState), 2500);
+pollTimer = setInterval(() => initStep("poll", refreshState), pollIntervalMs);
 window.addEventListener("beforeunload", () => clearInterval(pollTimer));

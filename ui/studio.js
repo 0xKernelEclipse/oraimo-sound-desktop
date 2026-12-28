@@ -68,6 +68,7 @@
   let devTab = "packets";
   let devPktsPaused = false;
   let devPollTimer = null;
+  let devPollInFlight = false;
   let devLastPktId = 0;
 
   function esc(value) {
@@ -225,6 +226,13 @@
       if (cur) applyThemeVars(cur);
       const savedIcon = (sRes && sRes.settings && sRes.settings.app_icon) || "oraimo-official";
       applyAppIcon(savedIcon, true);
+      if (sRes && sRes.settings) {
+        if (typeof window.setPollInterval === "function" && sRes.settings.poll_interval_ms) {
+          window.setPollInterval(sRes.settings.poll_interval_ms);
+        }
+        const devRow = $("meDev");
+        if (devRow) devRow.hidden = sRes.settings.dev_mode === false;
+      }
       renderThemes();
       renderAppIcons();
       renderSettingsThemeSelect();
@@ -347,6 +355,8 @@
       if ($("settingsHooksSwitch")) $("settingsHooksSwitch").setAttribute("aria-checked", String(s.hooks_enabled !== false));
       if ($("settingsDevSwitch")) $("settingsDevSwitch").setAttribute("aria-checked", String(s.dev_mode !== false));
       if ($("settingsPollSelect")) $("settingsPollSelect").value = String(s.poll_interval_ms || 2500);
+      const devRow = $("meDev");
+      if (devRow) devRow.hidden = s.dev_mode === false;
       setMsg("settingsStatus", "");
     } catch (err) {
       setMsg("settingsStatus", err.message, true);
@@ -459,7 +469,8 @@
   }
 
   async function pollDevPackets() {
-    if (devPktsPaused || devTab !== "packets") return;
+    if (devPktsPaused || devTab !== "packets" || devPollInFlight) return;
+    devPollInFlight = true;
     try {
       const data = await req(`/api/dev/packets?since=${devLastPktId}`);
       const rows = data.packets || [];
@@ -467,13 +478,16 @@
       const body = $("devPacketBody");
       if (!body) return;
       for (const p of rows) {
-        devLastPktId = Math.max(devLastPktId, p.id);
+        if (p.id <= devLastPktId) continue;
+        devLastPktId = p.id;
         const tr = document.createElement("tr");
         tr.innerHTML = `<td>${esc(p.ts)}</td><td class="dir-${esc(p.dir)}">${esc(p.dir)}</td><td>${esc(p.opcode)}</td><td>${esc(p.name)}</td><td>${esc(p.hex)}</td>`;
         body.prepend(tr);
       }
       while (body.children.length > 150) body.lastChild.remove();
-    } catch {}
+    } catch {} finally {
+      devPollInFlight = false;
+    }
   }
 
   async function loadDevDiag() {
@@ -516,9 +530,15 @@
     $("settingsDevSwitch")?.addEventListener("click", async (e) => {
       const next = e.currentTarget.getAttribute("aria-checked") !== "true";
       e.currentTarget.setAttribute("aria-checked", String(next));
+      const devRow = $("meDev");
+      if (devRow) devRow.hidden = !next;
       await updateSettings({ dev_mode: next });
     });
-    $("settingsPollSelect")?.addEventListener("change", (e) => updateSettings({ poll_interval_ms: Number(e.target.value) }));
+    $("settingsPollSelect")?.addEventListener("change", (e) => {
+      const ms = Number(e.target.value);
+      if (typeof window.setPollInterval === "function") window.setPollInterval(ms);
+      updateSettings({ poll_interval_ms: ms });
+    });
 
     $("appIconGrid")?.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-select-icon]");
@@ -744,6 +764,10 @@
   }
 
   window.Studio = {
+    onLeave() {
+      clearInterval(devPollTimer);
+      devPollTimer = null;
+    },
     onEnter(screen) {
       clearInterval(devPollTimer);
       devPollTimer = null;
