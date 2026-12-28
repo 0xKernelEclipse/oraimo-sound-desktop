@@ -128,6 +128,8 @@ oraimo-tray
 ```
 
 > **Port override:** `oraimo-sound COM4` (Windows) · `oraimo-sound /dev/rfcomm0 --no-open` (Linux) · `oraimo-sound /dev/cu.*` (macOS)
+>
+> **macOS note:** Standalone macOS builds are Apple Silicon (`arm64`) and ad-hoc signed (no paid Apple Developer ID). On first launch, right-click `OraimoSoundDesktop.app` → **Open** (or **System Settings → Privacy & Security → Open Anyway**). For `oraimo-cli`, run `xattr -d com.apple.quarantine oraimo-cli-*`.
 
 ---
 
