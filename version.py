@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import re
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 APK_COMPAT_VERSION = "1.3.3"
 
 # Strict SemVer core: non-negative integers without leading zeros.

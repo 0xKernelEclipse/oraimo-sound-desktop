@@ -7,7 +7,7 @@ Oraimo Sound Desktop (OSD, package `oraimo-sound`) is an unofficial, open-source
 - Website: https://0xkerneleclipse.github.io/oraimo-sound-desktop/
 - Repository: https://github.com/0xKernelEclipse/oraimo-sound-desktop
 - Latest release: https://github.com/0xKernelEclipse/oraimo-sound-desktop/releases/latest
-- Current version: v1.1.0 (Beta)
+- Current version: v1.1.1 (Beta)
 - License: MIT (source code and docs; vendor-derived artwork is outside MIT, see PROVENANCE.md)
 - Platforms: Windows, Linux, macOS (Python 3.11+, plus standalone Windows x64 executable in GitHub Releases)
 

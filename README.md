@@ -10,7 +10,7 @@ A cross-platform desktop control panel, CLI, and automation studio for oraimo ea
 Windows · Linux · macOS · Local-only · Zero telemetry
 
 [![CI](https://github.com/0xKernelEclipse/oraimo-sound-desktop/actions/workflows/ci.yml/badge.svg)](https://github.com/0xKernelEclipse/oraimo-sound-desktop/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-v1.1.0-82e600?style=flat-square)
+![Version](https://img.shields.io/badge/version-v1.1.1-82e600?style=flat-square)
 ![Status](https://img.shields.io/badge/status-Beta-f5a623?style=flat-square)
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776ab?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
@@ -110,14 +110,14 @@ python server.py
 ```bash
 python -m pip install -c constraints.txt .
 oraimo-sound          # opens panel at http://127.0.0.1:8737/
-oraimo-cli --version  # oraimo-cli 1.1.0
+oraimo-cli --version  # oraimo-cli 1.1.1
 ```
 
 Build and install a wheel directly:
 
 ```bash
 python -m pip wheel . --no-deps -w dist
-python -m pip install -c constraints.txt dist/oraimo_sound-1.1.0-py3-none-any.whl
+python -m pip install -c constraints.txt dist/oraimo_sound-1.1.1-py3-none-any.whl
 ```
 
 Optional system tray companion:
